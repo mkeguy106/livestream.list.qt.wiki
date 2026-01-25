@@ -1,0 +1,194 @@
+# Preferences
+
+Open Preferences with **Ctrl+,** or from the menu.
+
+---
+
+## General Tab
+
+### UI Style
+
+Choose layout density:
+
+| Style | Description |
+|-------|-------------|
+| **Default** | Standard spacing, full details |
+| **Compact 1** | Reduced padding |
+| **Compact 2** | Further reduced |
+| **Compact 3** | Maximum density |
+
+### Platform Colors
+
+Color channel names by platform:
+- **Twitch** - Purple
+- **Kick** - Green
+- **YouTube** - Red
+
+### Hide Offline Channels
+
+When enabled, only live channels appear in the list.
+
+### Notifications
+
+Enable/disable desktop notifications when streams go live.
+
+### Show System Tray Icon
+
+Display icon in system tray. Required for "Run in background" feature.
+
+### Run in Background
+
+When enabled, closing the window minimizes to tray instead of quitting.
+
+### Launch on Startup
+
+Start the app automatically when you log in.
+
+---
+
+## Accounts Tab
+
+### Twitch
+
+- **Login** - Authorize with Twitch OAuth
+- **Import Follows** - Add all followed channels (requires login)
+- **Logout** - Remove Twitch authorization
+
+Your Twitch login is used for:
+- Importing followed channels
+- Sending messages in Twitch chat (built-in chat)
+
+### Kick
+
+- **Login** - Authorize with Kick OAuth 2.1 + PKCE
+- **Logout** - Remove Kick authorization
+
+Your Kick login is used for:
+- Sending messages in Kick chat (built-in chat)
+
+### YouTube
+
+YouTube uses browser cookies instead of OAuth.
+
+- **Import from Browser** - Import cookies from installed browser
+- **Save Cookies** - Manual cookie entry (see [YouTube Cookies Setup](https://github.com/mkeguy106/livestream.list.qt/blob/main/docs/youtube-cookies.md))
+- **Clear** - Remove saved cookies
+
+**Note:** Flatpak users cannot use "Import from Browser" due to sandbox restrictions. Use manual cookie entry instead.
+
+---
+
+## Chat Tab
+
+### Chat Type
+
+- **Built-in chat** - Native chat client (recommended)
+- **Browser chat** - Open in web browser
+
+### Built-in Chat Settings
+
+| Setting | Description |
+|---------|-------------|
+| **Font size** | Chat text size (8-24pt) |
+| **Show timestamps** | Display time with each message |
+| **Show badges** | Display user badges (sub, mod, VIP) |
+| **Show colors** | Use username colors |
+| **Max messages** | Limit stored messages (reduces memory) |
+
+### Emote Providers
+
+Enable/disable third-party emote sources:
+- **7TV** - Popular third-party emotes
+- **BTTV** - BetterTTV emotes
+- **FFZ** - FrankerFaceZ emotes
+
+### Browser Chat Settings
+
+| Setting | Description |
+|---------|-------------|
+| **Chat URL type** | Popout, Embedded, or Default (Twitch only) |
+| **Auto-open with stream** | Open chat when launching stream |
+| **Browser** | Which browser to use |
+
+---
+
+## Streamlink Tab
+
+### Streamlink Path
+
+Path to Streamlink executable.
+
+Default: `streamlink` (uses system PATH)
+
+Examples:
+- `/usr/bin/streamlink`
+- `~/.local/bin/streamlink`
+
+### Streamlink Arguments
+
+Arguments passed to Streamlink.
+
+**Recommended:**
+```
+--twitch-low-latency --twitch-disable-ads
+```
+
+See [[Streamlink]] for all options.
+
+### Player
+
+Video player for streams.
+
+Default: `mpv`
+
+Options: `mpv`, `vlc`, or any player path.
+
+### Player Arguments
+
+Arguments passed to the player.
+
+Examples:
+- `--fullscreen`
+- `--volume=80`
+- `--ontop`
+
+---
+
+## Export/Import
+
+### Export
+
+Save channels and settings to a JSON file.
+
+1. File menu > **Export**
+2. Choose save location
+3. All channels and settings are saved
+
+The export includes:
+- All channels (with favorites, notification settings)
+- App settings
+- App version (for compatibility)
+
+### Import
+
+Restore from a backup file.
+
+1. File menu > **Import**
+2. Select your backup JSON file
+3. Channels are added (duplicates skipped)
+4. Settings are restored
+
+**Note:** Import adds channels - it doesn't replace existing ones. Duplicates are automatically detected and skipped.
+
+---
+
+## Configuration Files
+
+Settings are stored in standard locations:
+
+| File | Contents |
+|------|----------|
+| `~/.config/livestream-list-qt/settings.json` | All preferences |
+| `~/.config/livestream-list-qt/channels.json` | Channel list |
+
+These are plain JSON files and can be edited manually if needed.

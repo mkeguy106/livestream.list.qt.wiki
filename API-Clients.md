@@ -1,0 +1,238 @@
+# API Clients
+
+This page documents how Livestream List interacts with streaming platform APIs.
+
+---
+
+## Overview
+
+Each platform has different API availability:
+
+| Platform | Live Status | Chat Read | Chat Send | Follow Import |
+|----------|-------------|-----------|-----------|---------------|
+| Twitch | Helix + GraphQL | IRC WebSocket | IRC WebSocket | Helix API |
+| YouTube | yt-dlp | Polling | Internal API | No |
+| Kick | REST API | Pusher WebSocket | Public API | No |
+
+---
+
+## Twitch
+
+### Helix API (Authenticated)
+
+Used for authenticated operations:
+- Import followed channels
+- Get user information
+
+Requires OAuth token from user login.
+
+### GraphQL (Unauthenticated)
+
+Used for public data without authentication:
+- Check live status
+- Get stream information
+- Get viewer counts
+
+**Key advantage:** Works without user login, enabling live detection for all users.
+
+### Batched Queries
+
+GraphQL queries are batched for efficiency:
+- Up to 35 channels per request
+- Reduces API calls significantly
+
+```python
+# Example batch query structure
+query = """
+query {
+  user1: user(login: "channel1") { stream { ... } }
+  user2: user(login: "channel2") { stream { ... } }
+  ...
+}
+"""
+```
+
+### Chat: IRC WebSocket
+
+Twitch chat uses IRC protocol over WebSocket:
+- Connection: `wss://irc-ws.chat.twitch.tv`
+- Handles: PRIVMSG, USERNOTICE, CLEARCHAT, CLEARMSG
+- OAuth token required for sending
+
+---
+
+## YouTube
+
+### Live Detection: yt-dlp
+
+YouTube doesn't provide a public live status API. The app uses yt-dlp:
+
+```bash
+yt-dlp --dump-json --no-download <channel_url>
+```
+
+This extracts stream information if the channel is live.
+
+**Limitations:**
+- Slower than direct API calls (~1-2s per channel)
+- Batch size limited to 5 channels
+- May miss private/unlisted streams
+
+### Chat
+
+YouTube chat uses polling + internal API:
+- **Reading:** Polls live chat endpoint
+- **Sending:** Uses internal YouTube API with browser cookies
+
+### Authentication
+
+YouTube doesn't support OAuth for third-party apps. Browser cookies are required:
+- SID, HSID, SSID, APISID, SAPISID
+
+See [YouTube Cookies Setup](https://github.com/mkeguy106/livestream.list.qt/blob/main/docs/youtube-cookies.md).
+
+---
+
+## Kick
+
+### REST API
+
+Kick provides a straightforward REST API:
+- Live status: `GET https://kick.com/api/v2/channels/{channel}`
+- Stream info included in channel response
+
+### Stream Duration
+
+**Important:** Use `start_time` field (not `created_at`) for stream duration. The `start_time` is when the stream actually started.
+
+```python
+# Correct
+start = datetime.fromisoformat(data["start_time"]).replace(tzinfo=timezone.utc)
+
+# Wrong - this is when the VOD was created
+created = data["created_at"]  # Don't use for duration
+```
+
+### Chat: Pusher WebSocket
+
+Reading chat uses Pusher protocol:
+- Connection: `wss://ws-us2.pusher.com`
+- Subscribe to channel-specific chat room
+- Receives all chat events in real-time
+
+### Sending Messages: Public API
+
+Sending requires OAuth authentication:
+- Endpoint: `POST https://api.kick.com/public/v1/chat`
+- OAuth 2.1 + PKCE flow
+- Requires `chat:write` and `user:read` scopes
+
+### OAuth Details
+
+```python
+DEFAULT_KICK_CLIENT_ID = "..."  # Hardcoded app credentials
+DEFAULT_KICK_SECRET = "..."
+
+# Redirect URI
+REDIRECT_URI = "http://localhost:65432/redirect"
+
+# Scopes
+SCOPES = ["chat:write", "user:read"]
+```
+
+**Note:** Kick echoes your sent messages back via WebSocket, unlike Twitch. Don't implement local echo.
+
+---
+
+## Base Client
+
+All API clients inherit from `BaseAPIClient` (`api/base.py`):
+
+```python
+class BaseAPIClient(ABC):
+    @abstractmethod
+    async def get_channel_info(self, channel_id: str) -> Optional[Channel]:
+        pass
+
+    @abstractmethod
+    async def get_livestream(self, channel: Channel) -> Optional[Livestream]:
+        pass
+```
+
+### Retry Logic
+
+Base client provides retry with exponential backoff:
+- Max retries: 3
+- Backoff factor: 2
+- Handles transient network errors
+
+### Session Management
+
+Sessions are created lazily and must be reset when switching event loops:
+
+```python
+@property
+async def session(self):
+    if self._session is None:
+        self._session = aiohttp.ClientSession()
+    return self._session
+```
+
+---
+
+## Rate Limiting
+
+### Twitch
+
+Helix API has generous limits for authenticated requests. GraphQL has no official limits but should be used reasonably.
+
+### YouTube
+
+yt-dlp doesn't have rate limits, but each call is slow. Batch size is limited to 5.
+
+### Kick
+
+Kick may rate limit aggressive requests. The app handles this with automatic retries.
+
+---
+
+## Error Handling
+
+### Network Errors
+
+```python
+try:
+    async with session.get(url) as response:
+        return await response.json()
+except aiohttp.ClientError as e:
+    logger.error(f"Network error: {e}")
+    return None
+```
+
+### API Errors
+
+- 401: Token expired, trigger re-auth
+- 404: Channel not found
+- 429: Rate limited, backoff and retry
+- 5xx: Server error, retry
+
+---
+
+## Adding a New Platform
+
+To add support for a new streaming platform:
+
+1. Create client in `api/newplatform.py`
+2. Inherit from `BaseAPIClient`
+3. Implement `get_channel_info()` and `get_livestream()`
+4. Add to `StreamPlatform` enum in `core/models.py`
+5. Register in `StreamMonitor._clients`
+6. (Optional) Add chat connection in `chat/connections/`
+
+---
+
+## See Also
+
+- [[Architecture]] - Overall app structure
+- [[Chat-System]] - Chat implementation details
+- [[Contributing]] - Development guide

@@ -1,0 +1,144 @@
+# Frequently Asked Questions
+
+---
+
+## General
+
+### What platforms are supported?
+
+Livestream List supports three platforms:
+- **Twitch** - Full support (API, chat, emotes)
+- **YouTube** - Live detection via yt-dlp, chat with cookies
+- **Kick** - Full support (API, chat with OAuth)
+
+### Why is it called "Livestream List"?
+
+The name comes from its purpose: maintaining a list of livestream channels you want to monitor. It was inspired by [Livestream.Monitor](https://github.com/laurencee/Livestream.Monitor) for Windows.
+
+### Is this app open source?
+
+Yes! The source code is available under GPL-2.0 at [GitHub](https://github.com/mkeguy106/livestream.list.qt).
+
+---
+
+## YouTube
+
+### Why can't I send YouTube chat messages?
+
+YouTube chat requires browser cookies to authenticate. See [YouTube Cookies Setup](https://github.com/mkeguy106/livestream.list.qt/blob/main/docs/youtube-cookies.md).
+
+Even with cookies, subscriber-only chats won't work. See [[Known-Issues#youtube-subscriber-only-chat-restrictions]].
+
+### Why do I need cookies for YouTube?
+
+YouTube doesn't provide a public API for chat like Twitch does. The app uses your browser cookies to authenticate with YouTube's internal API. This is the only way to send messages without embedding a full browser.
+
+### Why is YouTube channel detection slower?
+
+YouTube doesn't have a public API for checking live status. The app uses yt-dlp to extract stream information, which is slower than direct API calls.
+
+---
+
+## Kick
+
+### Why does Kick require OAuth?
+
+Kick requires OAuth 2.1 authentication to send chat messages. This is their official API requirement for third-party applications.
+
+### Why can't I import Kick follows?
+
+Kick's API doesn't currently provide an endpoint to list followed channels. Only Twitch supports follow import.
+
+---
+
+## Playback
+
+### Can I use VLC instead of mpv?
+
+Yes! Change the player in Preferences > Streamlink > Player to `vlc`.
+
+### Can I use a different player?
+
+Any video player that accepts stream URLs works. Set the full path in Preferences > Streamlink > Player.
+
+### Why does Streamlink need to be installed separately?
+
+Streamlink is a large dependency with its own requirements. For Flatpak, we use `flatpak-spawn --host` to run Streamlink from your host system, keeping the Flatpak size small.
+
+---
+
+## Chat
+
+### How do I enable emotes?
+
+Emotes are enabled by default. Configure which providers to use in Preferences > Chat:
+- Native platform emotes are always loaded
+- Third-party: 7TV, BTTV, FFZ (enable/disable individually)
+
+### How do I send messages?
+
+You need to authenticate first:
+- **Twitch:** Login in Preferences > Accounts
+- **Kick:** Login in Preferences > Accounts
+- **YouTube:** Import cookies (see above)
+
+### Can I use the chat without watching?
+
+Yes! Click the chat icon on any channel (live or offline) to open chat. For offline channels, you can still view and participate in chat if the streamer has it enabled.
+
+---
+
+## Data & Privacy
+
+### Where is my data stored?
+
+All data is stored locally:
+- `~/.config/livestream-list-qt/settings.json` - Settings
+- `~/.config/livestream-list-qt/channels.json` - Channel list
+
+No data is sent to external servers (except API calls to the streaming platforms).
+
+### How do I backup my channels?
+
+Use File > Export to save channels and settings to a JSON file.
+
+To restore: File > Import and select your backup file.
+
+### Can I sync between computers?
+
+Not directly. Export your settings on one computer and import on another. Or sync the config files manually using cloud storage.
+
+### Are my login tokens secure?
+
+OAuth tokens are stored in your local settings file. They are not encrypted, so protect your config directory appropriately. Tokens can be revoked by logging out in the app or changing your password on the platform.
+
+---
+
+## Technical
+
+### What is PySide6?
+
+PySide6 is the official Python binding for Qt6. It provides the GUI framework for this app.
+
+### Why Qt instead of GTK?
+
+The original app used GTK4/Libadwaita. This Qt port was created to:
+- Work better on KDE and other Qt-based desktops
+- Avoid GTK4 compatibility issues on some distributions
+- Provide more consistent styling across desktops
+
+### Does it work on Wayland?
+
+Yes! PySide6/Qt6 has good Wayland support. The app works on both X11 and Wayland.
+
+### Can I run it on macOS/Windows?
+
+The code should work, but it's developed and tested on Linux. Some features like system tray may behave differently. PRs welcome for cross-platform support!
+
+---
+
+## Troubleshooting Quick Links
+
+- [[Troubleshooting]] - Full troubleshooting guide
+- [[Known-Issues]] - Platform limitations
+- [Report an Issue](https://github.com/mkeguy106/livestream.list.qt/issues)

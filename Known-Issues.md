@@ -1,5 +1,9 @@
 # Known Issues
 
+This page documents current limitations and platform-specific issues.
+
+---
+
 ## YouTube Subscriber-Only Chat Restrictions
 
 **Issue:** When a YouTube stream has "Subscribers-only mode" enabled (e.g., "Messages from people who've subscribed for 20 minutes or longer"), the app cannot send messages even if you are a valid subscriber who can chat in the browser.
@@ -16,3 +20,120 @@
 **Affected:** YouTube chats with subscriber/member-only restrictions. Unrestricted YouTube chats work normally.
 
 **Status:** This is a YouTube platform limitation. A potential future solution would be to embed a full browser (QtWebEngine) for YouTube chat, but this adds significant complexity and resource usage.
+
+---
+
+## YouTube API Limitations
+
+**Issue:** YouTube does not provide an official API for checking livestream status like Twitch does.
+
+**How it works:** The app uses yt-dlp to detect live status by attempting to extract stream information from channel pages.
+
+**Limitations:**
+- Slower than Twitch/Kick API calls
+- May occasionally miss live status for private/unlisted streams
+- Batch size limited to 5 channels at a time
+
+**Workaround:** None needed - the app handles this transparently. Refresh if you suspect a channel is live but not showing.
+
+---
+
+## Kick Rate Limiting
+
+**Issue:** Kick's API may rate-limit requests when checking many channels.
+
+**Symptoms:**
+- Some channels show stale data
+- "Too many requests" errors in logs
+
+**Workaround:**
+- Reduce refresh frequency
+- Remove inactive Kick channels
+- The app automatically retries failed requests
+
+---
+
+## System Tray on GNOME
+
+**Issue:** GNOME removed system tray support by default.
+
+**Symptoms:**
+- Tray icon doesn't appear
+- "Run in background" doesn't work
+
+**Solution:** Install the [AppIndicator extension](https://extensions.gnome.org/extension/615/appindicator-support/):
+
+1. Visit the extension page
+2. Click the toggle to install
+3. Restart the app
+
+Works on GNOME 40+.
+
+---
+
+## Flatpak Sandbox Restrictions
+
+**Issue:** Flatpak's sandbox limits some functionality.
+
+**Affected features:**
+
+| Feature | Status | Workaround |
+|---------|--------|------------|
+| YouTube cookie import | Not available | Manual cookie entry |
+| Browser data access | Blocked | Use browser extensions to export cookies |
+| Streamlink | Host system | Install Streamlink on host, not in Flatpak |
+
+The Flatpak uses `flatpak-spawn --host` to access host system programs like Streamlink and browsers.
+
+---
+
+## High Memory Usage with Large Chat History
+
+**Issue:** Chat windows may use significant memory if left open with busy channels.
+
+**Cause:** Message history accumulates in memory.
+
+**Workaround:**
+1. Open **Preferences > Chat**
+2. Reduce **Max messages** setting (e.g., 500 or 1000)
+3. Older messages are automatically removed
+
+---
+
+## OAuth Port Conflicts
+
+**Issue:** OAuth login fails if port 65432 is in use.
+
+**Symptoms:**
+- Login window opens but never completes
+- "Address already in use" in logs
+
+**Cause:** Another application is using port 65432.
+
+**Workaround:**
+1. Find what's using the port: `lsof -i :65432`
+2. Stop that application or wait for it to release the port
+3. Try login again
+
+---
+
+## datetime Timezone Warnings
+
+**Issue:** Occasional warnings about timezone-aware vs naive datetime comparisons.
+
+**Impact:** None - functionality works correctly.
+
+**Status:** Minor code issue, will be fixed in future update.
+
+---
+
+## Reporting New Issues
+
+If you encounter an issue not listed here:
+
+1. Check [GitHub Issues](https://github.com/mkeguy106/livestream.list.qt/issues) for existing reports
+2. If new, [create an issue](https://github.com/mkeguy106/livestream.list.qt/issues/new) with:
+   - Steps to reproduce
+   - Expected vs actual behavior
+   - App version (Help > About)
+   - Linux distribution and desktop environment

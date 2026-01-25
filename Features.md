@@ -1,0 +1,241 @@
+# Features
+
+Livestream List (Qt) is a comprehensive livestream monitoring application. This page details all available features.
+
+---
+
+## Multi-Platform Support
+
+Monitor channels from three major streaming platforms:
+
+| Platform | Live Detection | Chat | Notes |
+|----------|---------------|------|-------|
+| **Twitch** | Helix API + GraphQL | Full support | OAuth login available |
+| **YouTube** | yt-dlp | Read + limited send | Requires cookies for chat |
+| **Kick** | REST API | Full support | OAuth 2.1 + PKCE |
+
+### URL Auto-Detection
+
+Paste any URL and the platform is automatically detected:
+- `https://twitch.tv/username`
+- `https://www.youtube.com/@channelname`
+- `https://www.youtube.com/channel/UCxxxxxxxxx`
+- `https://kick.com/channelname`
+
+### Clipboard Auto-Paste
+
+When opening the Add Channel dialog, any streaming URL in your clipboard is automatically pasted.
+
+---
+
+## Desktop Notifications
+
+Get notified when your favorite streamers go live.
+
+- **Smart startup behavior** - No notification flood when launching the app
+- **Per-channel control** - Disable notifications for specific channels
+- **Watch button** - Launch stream directly from notification
+
+---
+
+## System Tray
+
+Minimize to tray and stay running in the background.
+
+- **Tray icon** - Shows app status
+- **Click to restore** - Single click brings window back
+- **Right-click menu** - Quick access to refresh, preferences, quit
+- **Desktop compatibility** - Works on KDE, XFCE, Cinnamon, Budgie, LXQt, MATE
+- **GNOME support** - Requires [AppIndicator extension](https://extensions.gnome.org/extension/615/appindicator-support/)
+
+---
+
+## Run in Background
+
+Keep the app running when the window is closed to continue receiving notifications.
+
+- **First-launch prompt** - Choose behavior on first close
+- **Configurable** - Change setting anytime in Preferences > General
+- **Tray indicator** - Shows when running in background
+
+---
+
+## Launch on Startup
+
+Start the app automatically when you log in.
+
+- Enable in Preferences > General
+- Uses XDG autostart on Linux
+- Works with both native and Flatpak installations
+
+---
+
+## Streamlink Integration
+
+Launch streams in your preferred video player.
+
+- **Double-click to play** - Quick stream launch
+- **Playback tracking** - Shows "Playing" indicator with stop button
+- **Player selection** - mpv (default), VLC, or custom player
+- **Custom arguments** - Configure streamlink and player arguments
+- **Low latency** - `--twitch-low-latency` for minimal delay
+- **Ad blocking** - `--twitch-disable-ads` option
+
+See [[Streamlink]] for detailed configuration.
+
+---
+
+## Built-in Chat Client
+
+Native multi-channel chat with full feature support.
+
+### Interface
+- **Tabbed interface** - Multiple channels in one window
+- **Pop-out tabs** - Detach any tab into standalone window
+- **Customizable colors** - Set tab colors via color picker
+- **Font size control** - Adjust for readability
+
+### Emotes & Badges
+- **Platform emotes** - Twitch and Kick native emotes
+- **Third-party emotes** - 7TV, BTTV, FFZ support
+- **Channel badges** - Subscriber, VIP, moderator badges
+- **Tooltips** - Hover to see emote/badge name and provider
+
+### Chat Features
+- **Tab-completion** - Press Tab while typing emote names
+- **Click username** - View user's chat history
+- **Right-click menu** - Block user, open channel
+- **Copy messages** - Ctrl+C to copy selected messages
+
+### Alerts & Events
+- **Sub/resub alerts** - Themed styling for subscription events
+- **Raid alerts** - Incoming raid notifications
+- **Gift sub alerts** - Gift subscription events
+- **Hype Chat** - Paid pinned messages with dismissable banner
+
+### Authentication
+- **Twitch OAuth** - Login to send messages
+- **Kick OAuth 2.1 + PKCE** - Secure login for Kick chat
+- **YouTube cookies** - Import from browser for YouTube chat
+
+See [[Chat]] for full documentation.
+
+---
+
+## Browser Chat
+
+Alternative to built-in chat - open in your browser.
+
+- **URL types** (Twitch): Popout, Embedded, Default
+- **Auto-open** - Automatically open when launching streams
+- **Browser selection** - System default, Chrome, Chromium, Edge, Firefox
+- **Platform support** - Twitch popout, Kick chatroom, YouTube live chat
+
+---
+
+## Import Twitch Follows
+
+Import your followed channels from Twitch.
+
+1. Login to Twitch in Preferences > Accounts
+2. Click "Import Follows"
+3. All followed channels are added automatically
+
+---
+
+## Export/Import
+
+Backup and restore your channels and settings.
+
+- **Export** - Save channels and settings to JSON file
+- **Import** - Restore from backup
+- **Version tracking** - Includes app version for compatibility
+- **Human-readable** - JSON format for easy inspection
+
+---
+
+## Channel Organization
+
+### Favorites
+- Star your favorite channels
+- Filter to show only favorites
+- Favorites persist across sessions
+
+### Platform Filter
+Filter channel list by platform:
+- All platforms
+- Twitch only
+- YouTube only
+- Kick only
+
+### Name Filter
+Search channels by name:
+- Case-insensitive
+- Wildcard support (e.g., `*gaming*`)
+- Real-time filtering
+
+### Sort Options
+Sort channel list by:
+- Name (alphabetical)
+- Viewers (highest first)
+- Playing status (currently playing first)
+
+### Hide Offline
+Toggle to show only live streams.
+
+---
+
+## Last Seen Timestamps
+
+Know when offline channels were last live.
+
+- Relative time display: "2h ago", "3d ago", "1w ago"
+- Updates automatically on refresh
+- Helps identify inactive channels
+
+---
+
+## Selection Mode
+
+Bulk operations on multiple channels.
+
+- Enter selection mode from toolbar
+- Select multiple channels
+- Delete selected channels in bulk
+- Exit selection mode when done
+
+---
+
+## UI Styles
+
+Choose your preferred layout density.
+
+| Style | Description |
+|-------|-------------|
+| **Default** | Full-size rows with all information |
+| **Compact 1** | Reduced padding, smaller fonts |
+| **Compact 2** | Further reduced, more channels visible |
+| **Compact 3** | Maximum density, minimal spacing |
+
+All UI elements (buttons, icons, toolbar) scale appropriately with each style.
+
+---
+
+## Platform Colors
+
+Color-code channel names by platform.
+
+- **Twitch** - Purple
+- **Kick** - Green
+- **YouTube** - Red
+
+Enable/disable in Preferences > General.
+
+---
+
+## Window Persistence
+
+Window size and position are saved between sessions.
+
+- Remembers last window size
+- Restores on next launch
