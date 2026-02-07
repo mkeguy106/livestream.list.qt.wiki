@@ -14,9 +14,42 @@ Click the **chat icon** on any live channel, or right-click and select **Open Ch
 
 ### Interface
 
-- **Tabbed window** - Multiple channels in one window
+- **Tabbed window** - Multiple channels in one window (tabs wrap to multiple rows when needed)
 - **Pop-out tabs** - Right-click a tab and select "Pop Out" to create a standalone window
-- **Tab colors** - Right-click a tab to set a custom color
+  - Pop-out windows have a "Pop In" button to re-dock the tab
+- **Tab colors** - Platform-colored dot icons (purple for Twitch, red for YouTube, green for Kick)
+- **Tab flashing** - Tabs flash orange when you receive an @mention in an inactive tab (auto-stops after 60 seconds)
+- **Stream title banner** - Shows the current stream title at the top of chat, with clickable `!command` links
+- **Socials banner** - Clickable social media links (Discord, Twitter, etc.) below the title banner
+- **Auth banner** - "Not logged in" indicator when not authenticated (read-only mode)
+
+### Quick Settings (Gear Icon)
+
+Click the gear icon for a dropdown with quick toggles:
+- Show Name Colors
+- Show Timestamps
+- Show Badges
+- Show Emotes
+- Animate Emotes
+- Spellcheck
+- More Settings...
+
+---
+
+## Message Display
+
+### Text & Formatting
+- **Usernames** - Bold, colored with platform-specific colors, clickable to view user history
+- **URLs** - Automatically detected, underlined, and clickable (opens in browser)
+- **@Mentions** - Colored and clickable to show conversation between users
+- **Action messages** - `/me` messages displayed in italics without colon separator
+- **Moderation** - Moderated messages shown with strikethrough and reduced opacity
+
+### Badges
+- Platform badges (moderator, VIP, subscriber, broadcaster, staff, etc.)
+- Descriptive tooltips on hover (e.g., "6-Month Subscriber", "VIP")
+- Configurable: show all badges or only moderator badges
+- Per-channel subscriber/bits badges
 
 ### Emotes
 
@@ -30,82 +63,125 @@ The built-in chat supports emotes from multiple providers:
 | **BTTV** | BetterTTV emotes (channel + global) |
 | **FFZ** | FrankerFaceZ emotes (channel + global) |
 
+Additional emote features:
+- **Animated emotes** - GIF/WEBP animations with configurable toggle
+- **Zero-width emotes** - Overlay emotes supported
+- **User emotes** - Twitch subscriber emotes from other channels (requires `user:read:emotes` scope)
+- **Emote scaling** - Emotes scale with font size
+- **Emote caching** - Two-tier cache (memory + disk) for fast loading
+- **Emote refresh** - Chat menu > Refresh Emotes (**Ctrl+Shift+E**) to clear cache and re-fetch
+
 Configure which providers to use in Preferences > Chat.
 
-### Tab-Completion
+### Alerts & Events
 
-Type the beginning of an emote name and press **Tab** to complete it.
-
-Example: Type `Kappa` then **Tab** to insert the Kappa emote.
-
-### Tooltips
-
-Hover over emotes and badges to see:
-- Emote/badge name
-- Provider (Twitch, 7TV, BTTV, etc.)
-
-### Replying to Messages
-
-Right-click a message and select **Reply** to reply with threading:
-- A visual indicator shows the parent message above your reply
-- Press **Escape** to cancel a pending reply
-- Recipients see your reply linked to the original message
-
-### @Mention Autocomplete
-
-Type **@** followed by letters to see a list of usernames from the current chat. Select a user to insert their @mention.
-
-### @Mention Highlighting
-
-When someone mentions your username:
-- The message is highlighted with a colored background and accent bar
-- The chat tab flashes to get your attention (auto-stops after 60 seconds)
-- Flashing stops when you focus the tab
-
-### Conversation View
-
-Click on an **@mention** or a **reply** indicator to open the conversation view, which shows the back-and-forth messages between participants in context.
-
-### Whispers / Direct Messages (Twitch)
-
-Send and receive Twitch whispers (DMs) directly in the app:
-- Incoming whispers appear in a dedicated whisper tab
-- Conversations are persisted between sessions
-- Requires Twitch OAuth login
-
-### Spellcheck
-
-Real-time spellcheck underlines misspelled words as you type:
-- Right-click underlined words for correction suggestions
-- Add words to your custom dictionary
-- Custom dictionary is stored in the app's data directory
-
-### Scroll Pause
-
-In busy channels, scrolling up pauses the chat feed so you can read:
-- New messages continue to arrive but the view stays put
-- Auto-resumes scrolling after 5 minutes of inactivity
-- Click "Scroll to bottom" or scroll down to resume
-
-### Recent Chat History (Twitch)
-
-When joining a Twitch channel, the last ~50 messages are loaded automatically so you see chat context immediately.
-
-### User Interactions
-
-- **Click username** - View the user's chat history in the channel
-- **Right-click username** - Menu with options:
-  - Block user (hides their messages)
-  - Open channel (if they stream)
-
-### Alerts
-
-The chat displays special events with themed styling:
+Special events displayed with themed styling:
 
 - **Subscriptions** - New sub and resub messages
 - **Gift subs** - Gift subscription events
 - **Raids** - Incoming raid notifications
-- **Hype Chat** (Twitch) - Paid pinned messages appear as a banner at the top
+- **Hype Chat** (Twitch) - Paid pinned messages appear as a dismissible yellow banner at the top
+
+---
+
+## Autocomplete
+
+### Emote Tab-Completion
+
+Type `:` followed by an emote name and press **Tab** or **Enter** to complete it:
+- Dropdown shows up to 15 suggestions with emote icons and provider labels
+- Prefix matches shown first, sorted by length
+- Navigate with **Up/Down** arrows, dismiss with **Escape**
+
+### @Mention Autocomplete
+
+Type **@** followed by letters to see a list of usernames from the current chat:
+- Up to 15 suggestions from users seen in the channel
+- Navigate with **Up/Down** arrows, select with **Tab** or **Enter**
+
+---
+
+## Replying to Messages
+
+Right-click a message and select **Reply** to reply with threading:
+- A visual indicator bar shows "Replying to @username" above the input
+- Press **Escape** to cancel a pending reply
+- Recipients see your reply linked to the original message
+- Reply context (parent author + text) is displayed above the reply in chat
+
+---
+
+## @Mention Highlighting
+
+When someone mentions your username:
+- The message is highlighted with a colored background and orange left accent bar
+- The chat tab flashes to get your attention (auto-stops after 60 seconds)
+- Flashing stops when you focus the tab
+
+---
+
+## Conversation View
+
+Click on an **@mention** or a **reply** indicator to open a conversation dialog, which shows the back-and-forth messages between participants in context.
+
+---
+
+## Message Search
+
+Press **Ctrl+F** to open the search bar:
+- Search across all messages in the current channel
+- **Previous/Next** buttons to navigate matches
+- Match counter shows current position (e.g., "3/12")
+- Press **Escape** to close the search bar
+
+---
+
+## Whispers / Direct Messages (Twitch)
+
+Send and receive Twitch whispers (DMs) directly in the app:
+- Incoming whispers appear in a dedicated DM tab (prefixed with "DM:")
+- Start a new whisper via **Chat > New Whisper** (**Ctrl+W**) or right-click a message > "Send Whisper"
+- Conversations are persisted between sessions
+- Tab flashes on new incoming whispers
+- Requires Twitch OAuth login
+
+---
+
+## Spellcheck
+
+Real-time spellcheck underlines misspelled words as you type:
+- Right-click or click underlined words for correction suggestions (up to 5)
+- "Add to Dictionary" option to save custom words
+- Custom dictionary is stored in the app's data directory
+- Toggle on/off via the gear icon quick settings
+
+---
+
+## Scroll Pause
+
+In busy channels, scrolling up pauses the chat feed so you can read:
+- New messages continue to arrive but the view stays put
+- A "New messages" button appears to jump back to the bottom
+- Auto-resumes scrolling after 5 minutes of inactivity
+- Click the button or scroll down to resume
+
+---
+
+## Recent Chat History (Twitch)
+
+When joining a Twitch channel, the last ~50 messages are loaded automatically so you see chat context immediately.
+
+---
+
+## User Interactions
+
+- **Click username** - View the user's chat history in the channel (searchable dialog)
+- **Right-click message** - Context menu with:
+  - Copy message
+  - Reply (enter reply mode)
+  - Send Whisper (Twitch, opens DM tab)
+  - Copy Username
+  - Block / Unblock user
 
 ---
 
@@ -137,18 +213,45 @@ YouTube chat requires browser cookies. See [YouTube Cookies Setup](https://githu
 
 ---
 
+## Keyboard Shortcuts
+
+| Shortcut | Action |
+|----------|--------|
+| **Enter** | Send message |
+| **Tab** / **Enter** | Accept autocomplete suggestion |
+| **Escape** | Cancel reply / close search / dismiss popup |
+| **Ctrl+C** | Copy selected message(s) |
+| **Ctrl+F** | Toggle message search |
+| **Ctrl+W** | New Whisper dialog |
+| **Ctrl+,** | Open Chat Settings |
+| **Ctrl+Shift+E** | Refresh emotes |
+| **Ctrl+Wheel** | Adjust font size (4-30pt) |
+| **Up/Down** | Navigate autocomplete suggestions |
+
+---
+
 ## Chat Settings
 
 Configure chat in **Preferences > Chat**:
 
 | Setting | Description |
 |---------|-------------|
-| **Font size** | Text size in chat (8-24pt) |
+| **Font size** | Text size in chat (adjustable with Ctrl+Wheel) |
+| **Line spacing** | Vertical space between messages |
 | **Show timestamps** | Display time for each message |
 | **Emote providers** | Which emote sources to load (7TV, BTTV, FFZ) |
-| **Show badges** | Display user badges (sub, mod, VIP) |
-| **Show colors** | Use username colors |
-| **Max messages** | Limit messages to reduce memory usage |
+| **Show emotes** | Toggle inline emote display |
+| **Animate emotes** | Toggle emote animation |
+| **Show badges** | Display user badges (all or moderator-only) |
+| **Show name colors** | Use platform username colors |
+| **Spellcheck** | Enable real-time spellcheck |
+| **Max messages** | Message buffer limit to reduce memory usage |
+| **Alternating row colors** | Even/odd row background colors |
+| **Mention highlight color** | Background color for @mention messages |
+| **Banner colors** | Stream title banner background and text colors |
+| **Show stream title** | Toggle stream title banner |
+| **Show socials** | Toggle channel socials banner |
+| **Emote cache size** | Disk cache size limit for emote images |
 
 ---
 
@@ -197,7 +300,7 @@ Enable "Auto-open chat with stream" to automatically open chat when you launch a
 
 ### Reduce Memory Usage
 
-If chat uses too much memory, reduce **Max messages** in Preferences > Chat. Messages beyond this limit are removed from the display.
+If chat uses too much memory, reduce **Max messages** in Preferences > Chat. Messages beyond this limit are removed from the display. Scrolling up defers trimming so you don't lose messages while reading.
 
 ### Multiple Channels
 
@@ -205,4 +308,8 @@ The tabbed interface lets you monitor multiple chats simultaneously. Pop out tab
 
 ### Emote Loading
 
-Emotes are loaded per-channel when you join. Large emote sets may take a moment to fully load.
+Emotes are loaded per-channel when you join. Large emote sets may take a moment to fully load. Use **Ctrl+Shift+E** to refresh emotes if they appear stale.
+
+### Font Size
+
+Use **Ctrl+Mouse Wheel** to quickly adjust chat font size without opening settings.
