@@ -115,7 +115,10 @@ Native multi-channel chat with full feature support.
 - **Recent chat history** (Twitch) - Load ~50 recent messages when joining a channel
 - **Badge tooltips** - Descriptive titles on hover (e.g., "6-Month Subscriber")
 - **Click username** - View user's chat history
-- **Right-click menu** - Block user, open channel
+- **Right-click menu** - Block user, set nickname, add note, open channel
+- **User nicknames** - Set custom display names for chatters (shown as "nickname (original)")
+- **User notes** - Attach notes to users with notebook icon indicator and hover tooltip
+- **Highlight keywords** - Custom word list triggers mention-style highlighting (case-insensitive)
 - **Copy messages** - Ctrl+C to copy selected messages
 - **Message history** - Up/Down arrows to cycle through previously sent messages
 - **Character counter** - Shows remaining characters (500 Twitch/Kick, 200 YouTube)

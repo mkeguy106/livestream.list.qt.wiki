@@ -182,6 +182,34 @@ When joining a Twitch channel, the last ~50 messages are loaded automatically so
   - Send Whisper (Twitch, opens DM tab)
   - Copy Username
   - Block / Unblock user
+  - Set / Edit / Clear Nickname
+  - Add / Edit / Remove Note
+  - Open Channel
+
+### User Nicknames
+
+Set custom display names for any chatter:
+- Right-click a message and select **Set Nickname**
+- The nickname is shown as **"nickname (original)"** in chat
+- Platform-specific: a Twitch nickname won't affect the same user on Kick
+- Manage all nicknames in **Preferences > Chat** (search, filter by platform, edit, remove)
+
+### User Notes
+
+Attach private notes to chatters:
+- Right-click a message and select **Add Note**
+- A small **notebook icon** appears after the user's badges in chat
+- **Hover** the icon to see the note text in a tooltip
+- Notes are shown in the right-click menu header when viewing that user
+- Manage all notes in **Preferences > Chat** (search, filter by platform, edit, remove)
+
+### Highlight Keywords
+
+Add custom words that trigger mention-style highlighting:
+- Configure in **Preferences > Chat > Highlight Keywords**
+- Case-insensitive matching against all chat messages
+- Messages containing keywords get the same highlight as @mentions (colored background + orange accent bar)
+- Add/remove keywords with search filtering
 
 ---
 
@@ -258,6 +286,11 @@ Configure chat in **Preferences > Chat**:
 | **Banner colors** | Stream title banner background and text colors |
 | **Show stream title** | Toggle stream title banner |
 | **Show socials** | Toggle channel socials banner |
+| **Deleted messages** | How to display moderated messages: Strikethrough, Truncated, or Hidden |
+| **Highlight keywords** | Custom words that trigger mention-style highlighting |
+| **Blocked users** | Manage blocked users with search and platform filters |
+| **User nicknames** | Manage custom display names with search and platform filters |
+| **User notes** | Manage user notes with search and platform filters |
 | **Emote cache size** | Disk cache size limit for emote images |
 
 ---

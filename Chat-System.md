@@ -139,8 +139,10 @@ Custom `QStyledItemDelegate` that renders:
 ### Layout
 
 ```
-[badge1][badge2] Username: [emote] text [emote] more text
+[badge1][badge2][notebook?] Username: [emote] text [emote] more text
 ```
+
+The notebook icon is drawn inline (via QPainter) after platform badges when the user has an attached note. Hovering shows the note text as a tooltip.
 
 All elements are positioned manually using `QPainter` for precise control.
 

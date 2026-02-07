@@ -107,6 +107,43 @@ YouTube uses browser cookies instead of OAuth.
 | **Deleted messages** | How to display moderated messages: Strikethrough (default), Truncated, or Hidden |
 | **Emote cache size** | Disk cache limit (50-5000 MB) |
 
+### Highlight Keywords
+
+Messages containing these words will be highlighted like @mentions (case-insensitive).
+
+- **Add** - Enter a keyword to highlight
+- **Remove Selected** - Remove selected keywords
+- **Search filter** - Filter the keyword list
+
+### Blocked Users
+
+Users blocked via right-click in chat. Shows display names and platform.
+
+- **Remove Selected** - Unblock selected users
+- **Clear All** - Unblock everyone
+- **Search filter** - Filter by name
+- **Platform filter** - Filter by All / Twitch / YouTube / Kick
+
+### User Nicknames
+
+Custom display names set via right-click in chat. Platform-specific.
+
+- **Add** - Add a nickname (platform + username + nickname)
+- **Edit** - Edit the selected nickname
+- **Remove Selected** - Remove selected nicknames
+- **Search filter** - Filter by name or nickname
+- **Platform filter** - Filter by All / Twitch / YouTube / Kick
+
+### User Notes
+
+Private notes attached to users via right-click in chat. Shows notebook icon in chat.
+
+- **Add** - Add a note (platform + username + note text)
+- **Edit** - Edit the selected note
+- **Remove Selected** - Remove selected notes
+- **Search filter** - Filter by name or note text
+- **Platform filter** - Filter by All / Twitch / YouTube / Kick
+
 ### Emote Providers
 
 Enable/disable third-party emote sources:
