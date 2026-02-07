@@ -33,7 +33,8 @@ Quick reference for all keyboard shortcuts.
 | **Tab** | Complete emote name |
 | **Enter** | Send message |
 | **Ctrl+C** | Copy selected message(s) |
-| **Escape** | Close chat window |
+| **Ctrl+Shift+E** | Refresh emotes |
+| **Escape** | Cancel reply / close popup |
 
 ---
 

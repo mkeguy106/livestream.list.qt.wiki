@@ -183,6 +183,101 @@ Pixmaps are cached in memory for fast rendering.
 
 ---
 
+## Message Model
+
+### ChatMessageModel (`gui/chat/message_model.py`)
+
+Custom `QAbstractListModel` that manages the message buffer with deferred trimming:
+
+- Maintains a list of `ChatMessage` objects
+- **Scroll pause**: When the user scrolls up, `_trim_paused` is set to `True`, deferring buffer trimming so older messages aren't removed while the user is reading
+- When the user scrolls back to the bottom, deferred trims are flushed
+- Auto-resumes after 5 minutes of inactivity
+
+---
+
+## Whisper System
+
+### Architecture
+
+- **Receiving**: EventSub WebSocket subscription for `user.whisper.message` events
+- **Sending**: Twitch Helix API `POST /helix/whispers`
+- **Persistence**: `WhisperStore` (`chat/whisper_store.py`) saves conversations to the data directory
+
+### Flow
+
+1. EventSub delivers incoming whisper via WebSocket
+2. `ChatManager` routes it to whisper UI
+3. User replies via input field
+4. Message sent via Helix API
+5. Conversation persisted via `WhisperStore`
+
+---
+
+## Reply Threading
+
+### Twitch
+
+Uses the `@reply-parent-msg-id` IRC tag on PRIVMSG to identify the parent message. `ChatMessage` stores `reply_parent_display_name` and `reply_parent_text` for rendering context.
+
+### Kick
+
+Uses the `reply_to_original_message_id` field in the `POST /public/v1/chat` API payload.
+
+### Rendering
+
+The delegate renders a small reply context block above the message showing the parent author and text.
+
+---
+
+## @Mention Autocomplete
+
+`MentionCompleter` (`gui/chat/mention_completer.py`) provides username suggestions when typing `@`:
+
+1. Tracks usernames seen in the current channel
+2. On `@` followed by characters, filters and shows matching usernames
+3. Selection inserts the full `@username` into the input
+
+---
+
+## Spellcheck
+
+### Architecture
+
+- **Engine**: `SpellChecker` (`chat/spellcheck/checker.py`) — hunspell-based via the `spellchecker` library
+- **UI**: `SpellCompleter` (`gui/chat/spell_completer.py`) — popup showing correction suggestions
+- **Custom dictionary**: Stored in the app's data directory, persists user-added words
+
+### Flow
+
+1. Text input triggers spellcheck on word boundaries
+2. Misspelled words are underlined
+3. Right-click shows corrections via `SpellCompleter`
+4. User can add words to custom dictionary
+
+---
+
+## Recent Messages
+
+On Twitch channel join, `TwitchChatConnection._load_recent_messages()` fetches from the robotty.de API:
+
+```
+GET https://recent-messages.robotty.de/api/v2/recent-messages/{channel}?limit=50
+```
+
+Messages are parsed through the same IRC message handler (`parse_irc_message` → `_handle_privmsg`) and flushed as a batch before the live message loop starts.
+
+---
+
+## Per-Channel Badge Caching
+
+Badge images are cached per-channel to avoid showing the wrong channel's subscriber badges:
+
+- `_badge_url_map`: `dict[str, dict[str, tuple[str, str]]]` — maps `channel_key → badge_id → (url, title)`
+- Badge titles (e.g., "6-Month Subscriber") are stored alongside URLs for tooltip display
+
+---
+
 ## Tab Completion
 
 `EmoteCompleter` provides tab-completion:

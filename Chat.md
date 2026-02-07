@@ -44,6 +44,53 @@ Hover over emotes and badges to see:
 - Emote/badge name
 - Provider (Twitch, 7TV, BTTV, etc.)
 
+### Replying to Messages
+
+Right-click a message and select **Reply** to reply with threading:
+- A visual indicator shows the parent message above your reply
+- Press **Escape** to cancel a pending reply
+- Recipients see your reply linked to the original message
+
+### @Mention Autocomplete
+
+Type **@** followed by letters to see a list of usernames from the current chat. Select a user to insert their @mention.
+
+### @Mention Highlighting
+
+When someone mentions your username:
+- The message is highlighted with a colored background and accent bar
+- The chat tab flashes to get your attention (auto-stops after 60 seconds)
+- Flashing stops when you focus the tab
+
+### Conversation View
+
+Click on an **@mention** or a **reply** indicator to open the conversation view, which shows the back-and-forth messages between participants in context.
+
+### Whispers / Direct Messages (Twitch)
+
+Send and receive Twitch whispers (DMs) directly in the app:
+- Incoming whispers appear in a dedicated whisper tab
+- Conversations are persisted between sessions
+- Requires Twitch OAuth login
+
+### Spellcheck
+
+Real-time spellcheck underlines misspelled words as you type:
+- Right-click underlined words for correction suggestions
+- Add words to your custom dictionary
+- Custom dictionary is stored in the app's data directory
+
+### Scroll Pause
+
+In busy channels, scrolling up pauses the chat feed so you can read:
+- New messages continue to arrive but the view stays put
+- Auto-resumes scrolling after 5 minutes of inactivity
+- Click "Scroll to bottom" or scroll down to resume
+
+### Recent Chat History (Twitch)
+
+When joining a Twitch channel, the last ~50 messages are loaded automatically so you see chat context immediately.
+
 ### User Interactions
 
 - **Click username** - View the user's chat history in the channel

@@ -202,6 +202,11 @@ This ensures each thread creates fresh sessions on its own event loop.
 | `core/monitor.py` | Channel/stream state |
 | `core/settings.py` | Configuration |
 | `core/models.py` | Data classes |
+| `chat/whisper_store.py` | Whisper conversation persistence |
+| `gui/chat/spell_completer.py` | Spellcheck correction popup |
+| `gui/chat/mention_completer.py` | @mention autocomplete |
+| `chat/spellcheck/checker.py` | Spellcheck engine |
+| `gui/chat/message_model.py` | Chat message list model with deferred trim |
 | `api/*.py` | Platform API clients |
 
 ---

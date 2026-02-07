@@ -103,6 +103,15 @@ Native multi-channel chat with full feature support.
 
 ### Chat Features
 - **Tab-completion** - Press Tab while typing emote names
+- **@mention autocomplete** - Type @ to suggest usernames from chat
+- **@mention highlighting** - Messages mentioning you are highlighted with tab flashing
+- **Reply to messages** - Right-click → Reply, with visual indicator showing parent message
+- **Conversation view** - Click @mention or reply to see the back-and-forth conversation
+- **Whispers/DMs** (Twitch) - Send and receive direct messages
+- **Spellcheck** - Real-time spellcheck with custom dictionary
+- **Scroll pause** - Busy channels pause scrolling when you scroll up (auto-resumes after 5 min)
+- **Recent chat history** (Twitch) - Load ~50 recent messages when joining a channel
+- **Badge tooltips** - Descriptive titles on hover (e.g., "6-Month Subscriber")
 - **Click username** - View user's chat history
 - **Right-click menu** - Block user, open channel
 - **Copy messages** - Ctrl+C to copy selected messages
@@ -200,7 +209,8 @@ Know when offline channels were last live.
 Bulk operations on multiple channels.
 
 - Enter selection mode from toolbar
-- Select multiple channels
+- Select multiple channels (Shift+click for range selection)
+- Trash bin for soft-delete with restore
 - Delete selected channels in bulk
 - Exit selection mode when done
 
