@@ -205,6 +205,11 @@ To send messages, you must authenticate with the streaming platform.
 
 Kick uses OAuth 2.1 with PKCE for secure authentication.
 
+### Message Input Features
+
+- **Character counter** — Shows remaining characters next to the input. Turns orange at 50 remaining, red when over the limit. Limits: 500 (Twitch/Kick), 200 (YouTube).
+- **Message history** — Press **Up/Down** arrows to cycle through previously sent messages (up to 100 per tab). Any in-progress text is preserved as a draft.
+
 ### YouTube Authentication
 
 YouTube chat requires browser cookies. See [YouTube Cookies Setup](https://github.com/mkeguy106/livestream.list.qt/blob/main/docs/youtube-cookies.md) for instructions.
@@ -218,6 +223,7 @@ YouTube chat requires browser cookies. See [YouTube Cookies Setup](https://githu
 | Shortcut | Action |
 |----------|--------|
 | **Enter** | Send message |
+| **Up/Down** | Cycle through previously sent messages |
 | **Tab** / **Enter** | Accept autocomplete suggestion |
 | **Escape** | Cancel reply / close search / dismiss popup |
 | **Ctrl+C** | Copy selected message(s) |
@@ -239,6 +245,7 @@ Configure chat in **Preferences > Chat**:
 | **Font size** | Text size in chat (adjustable with Ctrl+Wheel) |
 | **Line spacing** | Vertical space between messages |
 | **Show timestamps** | Display time for each message |
+| **Timestamp format** | 12-hour (default) or 24-hour |
 | **Emote providers** | Which emote sources to load (7TV, BTTV, FFZ) |
 | **Show emotes** | Toggle inline emote display |
 | **Animate emotes** | Toggle emote animation |

@@ -117,6 +117,9 @@ Native multi-channel chat with full feature support.
 - **Click username** - View user's chat history
 - **Right-click menu** - Block user, open channel
 - **Copy messages** - Ctrl+C to copy selected messages
+- **Message history** - Up/Down arrows to cycle through previously sent messages
+- **Character counter** - Shows remaining characters (500 Twitch/Kick, 200 YouTube)
+- **Timestamp format** - Configurable 12-hour (default) or 24-hour display
 
 ### Alerts & Events
 - **Sub/resub alerts** - Themed styling for subscription events

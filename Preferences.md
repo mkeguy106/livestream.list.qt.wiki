@@ -92,6 +92,7 @@ YouTube uses browser cookies instead of OAuth.
 | **Font size** | Chat text size (8-72pt), also adjustable with Ctrl+Wheel |
 | **Line spacing** | Vertical space between messages |
 | **Show timestamps** | Display time with each message |
+| **Timestamp format** | 12-hour (default) or 24-hour |
 | **Show badges** | All badges or moderator-only |
 | **Show name colors** | Platform username colors |
 | **Show emotes** | Inline emote display |

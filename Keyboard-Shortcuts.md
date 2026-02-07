@@ -38,7 +38,7 @@ Quick reference for all keyboard shortcuts.
 | **Ctrl+,** | Open Chat Settings |
 | **Ctrl+Shift+E** | Refresh emotes |
 | **Ctrl+Wheel** | Adjust font size |
-| **Up/Down** | Navigate autocomplete suggestions |
+| **Up/Down** | Cycle through sent message history (or navigate autocomplete) |
 | **Escape** | Cancel reply / close popup |
 
 ---
