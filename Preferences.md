@@ -104,6 +104,7 @@ YouTube uses browser cookies instead of OAuth.
 | **Show stream title** | Toggle title banner |
 | **Show socials** | Toggle socials banner |
 | **Banner colors** | Title banner background and text |
+| **Deleted messages** | How to display moderated messages: Strikethrough (default), Truncated, or Hidden |
 | **Emote cache size** | Disk cache limit (50-5000 MB) |
 
 ### Emote Providers

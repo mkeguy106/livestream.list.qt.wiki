@@ -120,6 +120,11 @@ Native multi-channel chat with full feature support.
 - **Message history** - Up/Down arrows to cycle through previously sent messages
 - **Character counter** - Shows remaining characters (500 Twitch/Kick, 200 YouTube)
 - **Timestamp format** - Configurable 12-hour (default) or 24-hour display
+- **Chat mode indicators** - Shows sub-only, emote-only, slow mode, followers-only, R9K status with dismissable banner
+- **Slow mode countdown** - Countdown timer in input box showing when you can send next
+- **Deleted message options** - Configurable display: strikethrough (default), truncated, or hidden
+- **Chat log export** - Right-click → "Export chat log..." to save messages as timestamped text file
+- **Emote usage tracking** - Autocomplete prioritizes recently used emotes
 
 ### Alerts & Events
 - **Sub/resub alerts** - Themed styling for subscription events
