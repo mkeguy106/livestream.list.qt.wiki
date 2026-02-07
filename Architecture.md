@@ -45,6 +45,7 @@ Network operations (API calls, WebSocket connections) are async/blocking and wou
 class AsyncWorker(QThread):
     finished = Signal(object)
     error = Signal(str)
+    progress = Signal(str, str)  # message, detail
 
     def __init__(self, coro_func, monitor=None, parent=None):
         super().__init__(parent)
@@ -57,14 +58,17 @@ class AsyncWorker(QThread):
         try:
             # CRITICAL: Reset aiohttp sessions for this event loop
             if self.monitor:
-                for client in self.monitor._clients.values():
-                    client._session = None
+                self.monitor.reset_all_sessions()
             result = loop.run_until_complete(self.coro_func())
             self.finished.emit(result)
+            # Close sessions before closing loop
+            if self.monitor:
+                loop.run_until_complete(self.monitor.close_all_sessions())
+        except Exception as e:
+            self.error.emit(str(e))
         finally:
             if self.monitor:
-                for client in self.monitor._clients.values():
-                    client._session = None
+                self.monitor.reset_all_sessions()
             loop.close()
 ```
 
@@ -72,7 +76,7 @@ class AsyncWorker(QThread):
 
 1. **Always pass `parent=self`** when creating AsyncWorker to prevent garbage collection crashes
 2. **Use Qt Signals** for all cross-thread communication (they're thread-safe)
-3. **Reset `client._session = None`** before/after async operations in threads (aiohttp sessions are tied to event loops)
+3. **Call `monitor.reset_all_sessions()`** before/after async operations in threads (aiohttp sessions are tied to event loops)
 
 ---
 
@@ -155,13 +159,39 @@ Platform APIs
 
 Qt Signals are used extensively:
 
-| Signal | From | To | Purpose |
-|--------|------|-----|---------|
-| `finished` | AsyncWorker | MainWindow | Async operation complete |
-| `error` | AsyncWorker | MainWindow | Async operation failed |
-| `message_received` | ChatConnection | ChatWidget | New chat message |
-| `connection_status` | ChatConnection | ChatWidget | Connection state change |
-| `emotes_loaded` | EmoteLoader | ChatWidget | Emotes ready for display |
+### AsyncWorker Signals
+
+| Signal | Signature | Purpose |
+|--------|-----------|---------|
+| `finished` | `Signal(object)` | Async operation complete, carries result |
+| `error` | `Signal(str)` | Async operation failed, carries error message |
+| `progress` | `Signal(str, str)` | Progress update (message, detail) |
+
+### BaseChatConnection Signals
+
+| Signal | Signature | Purpose |
+|--------|-----------|---------|
+| `messages_received` | `Signal(list)` | Batch of ChatMessage objects received |
+| `moderation_event` | `Signal(object)` | Timeout/ban/message deletion event |
+| `connected` | `Signal()` | Connection established |
+| `disconnected` | `Signal()` | Connection lost |
+| `error` | `Signal(str)` | Connection error message |
+
+### ChatManager Signals
+
+| Signal | Signature | Purpose |
+|--------|-----------|---------|
+| `chat_opened` | `Signal(str, object)` | New chat tab should open (channel_key, Livestream) |
+| `chat_closed` | `Signal(str)` | Chat should close (channel_key) |
+| `messages_received` | `Signal(str, list)` | Messages for a channel (channel_key, messages) |
+| `moderation_received` | `Signal(str, object)` | Moderation event (channel_key, ModerationEvent) |
+| `emote_cache_updated` | `Signal()` | Emote pixmaps updated, widgets should repaint |
+| `emote_map_updated` | `Signal(str)` | Emote name map updated (channel_key or "" for all) |
+| `auth_state_changed` | `Signal(bool)` | Authentication state changed |
+| `chat_connected` | `Signal(str)` | Connection established (channel_key) |
+| `chat_error` | `Signal(str, str)` | Connection error (channel_key, error_message) |
+| `socials_fetched` | `Signal(str, dict)` | Channel socials loaded (channel_key, links) |
+| `whisper_received` | `Signal(str, object)` | Whisper/DM received (platform, ChatMessage) |
 
 ---
 
@@ -172,17 +202,18 @@ aiohttp sessions are tied to the event loop they're created on. This causes issu
 ### The Pattern
 
 ```python
-# Before running in thread
-client._session = None
+# Before running in thread — reset so new sessions are created on this loop
+monitor.reset_all_sessions()
 
 # Run async operation
-loop.run_until_complete(coro())
+result = loop.run_until_complete(coro())
 
-# After completion
-client._session = None
+# After completion — close sessions properly, then reset
+loop.run_until_complete(monitor.close_all_sessions())
+monitor.reset_all_sessions()
 ```
 
-This ensures each thread creates fresh sessions on its own event loop.
+`StreamMonitor.reset_all_sessions()` sets `_session = None` on all API clients. `close_all_sessions()` gracefully closes any open aiohttp sessions. This ensures each thread creates fresh sessions on its own event loop.
 
 ---
 

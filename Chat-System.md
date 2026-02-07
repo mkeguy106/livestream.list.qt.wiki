@@ -40,9 +40,13 @@ ChatManager (QObject)
 ### Key Signals
 
 ```python
-message_received = Signal(str, ChatMessage)  # channel_key, message
-connection_status = Signal(str, str)         # channel_key, status
-emotes_loaded = Signal(str, dict)            # channel_key, emotes
+messages_received = Signal(str, list)    # channel_key, list[ChatMessage]
+chat_connected = Signal(str)             # channel_key
+chat_error = Signal(str, str)            # channel_key, error_message
+emote_cache_updated = Signal()           # emote pixmaps updated, repaint needed
+emote_map_updated = Signal(str)          # channel_key (or "" for all)
+whisper_received = Signal(str, object)   # platform, ChatMessage
+auth_state_changed = Signal(bool)        # True = authenticated
 ```
 
 ---
