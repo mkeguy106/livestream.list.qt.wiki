@@ -58,7 +58,7 @@ The built-in chat supports emotes from multiple providers:
 | Provider | Description |
 |----------|-------------|
 | **Twitch** | Native Twitch emotes |
-| **Kick** | Native Kick emotes |
+| **Kick** | Emotes parsed inline from `[emote:ID:name]` tokens in chat messages |
 | **7TV** | Third-party emotes (channel + global) |
 | **BTTV** | BetterTTV emotes (channel + global) |
 | **FFZ** | FrankerFaceZ emotes (channel + global) |
@@ -225,7 +225,7 @@ YouTube chat requires browser cookies. See [YouTube Cookies Setup](https://githu
 | **Ctrl+W** | New Whisper dialog |
 | **Ctrl+,** | Open Chat Settings |
 | **Ctrl+Shift+E** | Refresh emotes |
-| **Ctrl+Wheel** | Adjust font size (4-30pt) |
+| **Ctrl+Wheel** | Adjust font size (8-72pt) |
 | **Up/Down** | Navigate autocomplete suggestions |
 
 ---
