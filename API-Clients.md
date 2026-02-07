@@ -10,7 +10,7 @@ Each platform has different API availability:
 
 | Platform | Live Status | Chat Read | Chat Send | Follow Import |
 |----------|-------------|-----------|-----------|---------------|
-| Twitch | Helix + GraphQL | IRC WebSocket | IRC WebSocket | Helix API |
+| Twitch | Helix + GraphQL | IRC WebSocket | IRC WebSocket + Helix API | Helix API |
 | YouTube | yt-dlp | Polling | Internal API | No |
 | Kick | REST API | Pusher WebSocket | Public API | No |
 
@@ -58,6 +58,27 @@ Twitch chat uses IRC protocol over WebSocket:
 - Connection: `wss://irc-ws.chat.twitch.tv`
 - Handles: PRIVMSG, USERNOTICE, CLEARCHAT, CLEARMSG
 - OAuth token required for sending
+
+### EventSub WebSocket
+
+Used for real-time event subscriptions:
+- **Whispers**: `user.whisper.message` event type for receiving direct messages
+
+### Helix API Endpoints
+
+Additional Helix endpoints used:
+- `POST /helix/whispers` — Send whisper/DM messages
+- `GET /helix/chat/badges/global` + `GET /helix/chat/badges` — Fetch global and channel badges
+- `GET /helix/chat/emotes/user` — Fetch user's subscriber emotes from other channels (requires `user:read:emotes` scope)
+
+### Recent Messages API
+
+On channel join, recent chat history is loaded from the third-party robotty.de API:
+```
+GET https://recent-messages.robotty.de/api/v2/recent-messages/{channel}?limit=50
+```
+
+Messages are parsed through the same IRC handler as live messages.
 
 ---
 

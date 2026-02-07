@@ -86,6 +86,22 @@ You need to authenticate first:
 
 Yes! Click the chat icon on any channel (live or offline) to open chat. For offline channels, you can still view and participate in chat if the streamer has it enabled.
 
+### How do I reply to a message?
+
+Right-click a message and select **Reply**. A reply indicator appears above your input field showing the parent message. Press Escape to cancel the reply.
+
+### How do I send whispers/DMs?
+
+Whispers are currently supported on **Twitch only**. Press **Ctrl+W** in the chat window to open the New Whisper dialog, or click on an existing whisper conversation. Whisper history is persisted locally.
+
+### How do I search chat messages?
+
+Press **Ctrl+F** in the chat window to toggle the message search bar. Type to filter messages in the current channel.
+
+### What does spellcheck do?
+
+When enabled (Preferences > Chat), misspelled words are underlined as you type. Right-click an underlined word to see correction suggestions. You can add words to a custom dictionary so they won't be flagged again.
+
 ---
 
 ## Data & Privacy

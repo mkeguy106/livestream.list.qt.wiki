@@ -75,10 +75,12 @@ Start the app automatically when you log in.
 Launch streams in your preferred video player.
 
 - **Double-click to play** - Quick stream launch
+- **Per-platform launch method** - Choose Streamlink or yt-dlp per platform (Preferences > Playback)
+- **Defaults** - YouTube uses yt-dlp, Twitch and Kick use Streamlink
 - **Playback tracking** - Shows "Playing" indicator with stop button
 - **Player selection** - mpv (default), VLC, or custom player
 - **Custom arguments** - Configure streamlink and player arguments
-- **Low latency** - `--twitch-low-latency` for minimal delay
+- **Low latency** - `--twitch-low-latency`, `--kick-low-latency` for minimal delay
 - **Ad blocking** - `--twitch-disable-ads` option
 
 See [[Streamlink]] for detailed configuration.
@@ -96,7 +98,7 @@ Native multi-channel chat with full feature support.
 - **Font size control** - Adjust for readability
 
 ### Emotes & Badges
-- **Platform emotes** - Twitch and Kick native emotes
+- **Platform emotes** - Twitch native emotes; Kick emotes parsed inline from chat messages
 - **Third-party emotes** - 7TV, BTTV, FFZ support
 - **Channel badges** - Subscriber, VIP, moderator badges
 - **Tooltips** - Hover to see emote/badge name and provider

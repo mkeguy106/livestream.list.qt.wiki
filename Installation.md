@@ -2,7 +2,7 @@
 
 ## Requirements
 
-- **Python 3.11+** (for source installation)
+- **Python 3.10+** (for source installation)
 - **PySide6** (Qt6 bindings)
 - **yt-dlp** (for YouTube stream detection)
 - **Streamlink** (optional, for launching streams)

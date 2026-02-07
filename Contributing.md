@@ -112,30 +112,58 @@ pytest uses `asyncio_mode = "auto"` - no `@pytest.mark.asyncio` decorator needed
 ```
 src/livestream_list/
 ├── __init__.py
-├── __main__.py          # Entry point
-├── __version__.py       # Version string
-├── api/                 # Platform API clients
+├── __main__.py              # Entry point
+├── __version__.py           # Version string
+├── api/                     # Platform API clients
 │   ├── base.py
 │   ├── twitch.py
 │   ├── youtube.py
-│   └── kick.py
-├── chat/                # Chat system
+│   ├── kick.py
+│   └── oauth_server.py      # Local HTTP server for OAuth callbacks
+├── chat/                    # Chat system
 │   ├── manager.py
 │   ├── models.py
+│   ├── whisper_store.py     # Whisper conversation persistence
 │   ├── auth/
 │   ├── connections/
-│   └── emotes/
-├── core/                # Core logic
+│   ├── emotes/
+│   └── spellcheck/
+│       ├── checker.py       # Hunspell-based spell engine
+│       └── dictionary.py    # Custom dictionary management
+├── core/                    # Core logic
 │   ├── models.py
 │   ├── monitor.py
 │   ├── settings.py
 │   ├── chat.py
-│   └── streamlink.py
-├── gui/                 # UI components
+│   ├── streamlink.py
+│   ├── credential_store.py  # Secure credential storage
+│   └── autostart.py         # Launch on startup (XDG autostart)
+├── gui/                     # UI components
 │   ├── app.py
 │   ├── main_window.py
 │   ├── tray.py
+│   ├── theme.py             # App theme/styling
+│   ├── dialogs/
+│   │   ├── preferences.py
+│   │   ├── add_channel.py
+│   │   ├── about.py
+│   │   ├── export.py
+│   │   ├── import_follows.py
+│   │   └── youtube_import.py
+│   ├── stream_list/
+│   │   ├── stream_delegate.py
+│   │   └── stream_model.py
 │   └── chat/
+│       ├── chat_window.py
+│       ├── chat_widget.py
+│       ├── message_delegate.py
+│       ├── message_model.py
+│       ├── emote_completer.py
+│       ├── emote_picker.py
+│       ├── mention_completer.py
+│       ├── spell_completer.py
+│       ├── search_mixin.py
+│       └── user_popup.py
 └── notifications/
     └── notifier.py
 ```
@@ -148,7 +176,7 @@ src/livestream_list/
 
 - **Always pass `parent=self`** to AsyncWorker
 - **Use Qt Signals** for cross-thread communication
-- **Reset `_session = None`** when switching event loops
+- **Call `monitor.reset_all_sessions()`** when switching event loops
 
 ### Error Handling
 
@@ -170,7 +198,7 @@ Common issues encountered during development:
 | Issue | Solution |
 |-------|----------|
 | QThread destroyed while running | Pass `parent=self` to AsyncWorker |
-| aiohttp session attached to different loop | Set `_session = None` before new event loop |
+| aiohttp session attached to different loop | Call `monitor.reset_all_sessions()` before new event loop |
 | Notification Watch button does nothing | Use Qt Signal to marshal to main thread |
 | Port 65432 already in use (OAuth) | Use `ReuseAddrHTTPServer` with `allow_reuse_address = True` |
 | offset-naive/offset-aware datetime mismatch | Use `datetime.now(timezone.utc)` |
@@ -180,6 +208,8 @@ Common issues encountered during development:
 | auth_state_changed affects wrong platform | Check widget's platform before applying |
 | Kick shows duplicate messages | Don't use local echo for Kick |
 | `livestream.platform` AttributeError | Use `livestream.channel.platform` |
+| Badge images showing wrong channel's sub badges | Per-channel `_badge_url_map` with channel-scoped cache keys |
+| Chat scrolls even when user scrolled up | Defer buffer trimming with `_trim_paused` flag, flush on scroll-to-bottom |
 
 ---
 
@@ -188,7 +218,7 @@ Common issues encountered during development:
 Version is defined in `src/livestream_list/__version__.py`:
 
 ```python
-__version__ = "0.11.2"
+__version__ = "0.21.0"
 ```
 
 Update this before creating a release.

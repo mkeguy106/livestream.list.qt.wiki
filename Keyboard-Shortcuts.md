@@ -33,8 +33,24 @@ Quick reference for all keyboard shortcuts.
 | **Tab** | Complete emote name |
 | **Enter** | Send message |
 | **Ctrl+C** | Copy selected message(s) |
+| **Ctrl+F** | Toggle message search |
+| **Ctrl+W** | New Whisper dialog |
+| **Ctrl+,** | Open Chat Settings |
 | **Ctrl+Shift+E** | Refresh emotes |
+| **Ctrl+Wheel** | Adjust font size |
+| **Up/Down** | Navigate autocomplete suggestions |
 | **Escape** | Cancel reply / close popup |
+
+---
+
+## Selection Mode
+
+| Shortcut | Action |
+|----------|--------|
+| **Shift+Click** | Range selection |
+| **Delete** | Delete selected channels |
+| **Ctrl+A** | Select all |
+| **Escape** | Exit selection mode |
 
 ---
 

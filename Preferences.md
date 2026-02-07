@@ -89,11 +89,21 @@ YouTube uses browser cookies instead of OAuth.
 
 | Setting | Description |
 |---------|-------------|
-| **Font size** | Chat text size (8-24pt) |
+| **Font size** | Chat text size (8-72pt), also adjustable with Ctrl+Wheel |
+| **Line spacing** | Vertical space between messages |
 | **Show timestamps** | Display time with each message |
-| **Show badges** | Display user badges (sub, mod, VIP) |
-| **Show colors** | Use username colors |
-| **Max messages** | Limit stored messages (reduces memory) |
+| **Show badges** | All badges or moderator-only |
+| **Show name colors** | Platform username colors |
+| **Show emotes** | Inline emote display |
+| **Animate emotes** | GIF/WEBP animation |
+| **Spellcheck** | Real-time spellcheck with custom dictionary |
+| **Max messages** | Buffer limit (reduces memory) |
+| **Alternating row colors** | Even/odd row backgrounds (customizable) |
+| **Mention highlight color** | Background for @mention messages |
+| **Show stream title** | Toggle title banner |
+| **Show socials** | Toggle socials banner |
+| **Banner colors** | Title banner background and text |
+| **Emote cache size** | Disk cache limit (50-5000 MB) |
 
 ### Emote Providers
 
@@ -112,7 +122,17 @@ Enable/disable third-party emote sources:
 
 ---
 
-## Streamlink Tab
+## Playback Tab
+
+### Per-Platform Launch Method
+
+Each platform can use either **Streamlink** or **yt-dlp** to launch streams:
+
+| Platform | Default |
+|----------|---------|
+| Twitch | Streamlink |
+| YouTube | yt-dlp |
+| Kick | Streamlink |
 
 ### Streamlink Path
 
@@ -152,6 +172,8 @@ Examples:
 - `--volume=80`
 - `--ontop`
 
+**Default low-latency mpv args** are applied automatically when using Streamlink.
+
 ---
 
 ## Export/Import
@@ -190,5 +212,7 @@ Settings are stored in standard locations:
 |------|----------|
 | `~/.config/livestream-list-qt/settings.json` | All preferences |
 | `~/.config/livestream-list-qt/channels.json` | Channel list |
+| `~/.local/share/livestream-list-qt/trash.json` | Soft-deleted channels (trash bin) |
+| `~/.local/share/livestream-list-qt/` | Data directory (emote cache, whisper history, custom dictionary) |
 
 These are plain JSON files and can be edited manually if needed.

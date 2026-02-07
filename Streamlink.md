@@ -43,9 +43,25 @@ pip install streamlink
 
 ---
 
+## Per-Platform Launch Method
+
+Each platform can be configured to launch streams with either **Streamlink** or **yt-dlp**:
+
+| Platform | Default Method |
+|----------|---------------|
+| Twitch | Streamlink |
+| YouTube | yt-dlp |
+| Kick | Streamlink |
+
+Configure per-platform launch methods in **Preferences > Playback**.
+
+The `LaunchMethod` setting lets you choose between Streamlink (better ad-blocking and low-latency options) and yt-dlp (better URL extraction for some platforms) on a per-platform basis.
+
+---
+
 ## Configuration
 
-Configure Streamlink in **Preferences > Streamlink**.
+Configure Streamlink in **Preferences > Playback**.
 
 ### Streamlink Path
 
@@ -67,8 +83,10 @@ Custom arguments passed to Streamlink. Common options:
 
 **Recommended configuration:**
 ```
---twitch-low-latency --twitch-disable-ads
+--twitch-low-latency --twitch-disable-ads --kick-low-latency
 ```
+
+Default mpv low-latency arguments are applied automatically when using Streamlink.
 
 ### Player
 
@@ -106,12 +124,14 @@ Click the stop button to close playback.
 
 ---
 
-## YouTube Fallback
+## YouTube Default: yt-dlp
 
-For YouTube streams, the app uses **yt-dlp** instead of Streamlink because:
+By default, YouTube streams use **yt-dlp** instead of Streamlink because:
 - Better YouTube support
 - More reliable URL extraction
 - Handles various YouTube URL formats
+
+This is configurable per-platform in Preferences > Playback if you prefer to use Streamlink for YouTube.
 
 yt-dlp is bundled in the Flatpak and automatically installed with `pip install -e .`.
 

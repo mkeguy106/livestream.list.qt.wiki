@@ -153,10 +153,12 @@ All elements are positioned manually using `QPainter` for precise control.
 | Provider | Type | Scope |
 |----------|------|-------|
 | Twitch | Native | Global + Channel |
-| Kick | Native | Global + Channel |
+| Kick | Inline-parsed | Per-message (`[emote:ID:name]` tokens) |
 | 7TV | Third-party | Global + Channel |
 | BTTV | Third-party | Global + Channel |
 | FFZ | Third-party | Global + Channel |
+
+**Note:** Kick emotes are not fetched via a provider API like the others. Instead, they are parsed inline from `[emote:ID:name]` tokens embedded in chat message content.
 
 ### Loading Flow
 
@@ -356,6 +358,10 @@ class ChatMessage:
     badges: list[ChatBadge]
     is_action: bool = False
     is_system: bool = False
+    reply_parent_display_name: str = ""
+    reply_parent_text: str = ""
+    is_whisper: bool = False
+    whisper_target: str | None = None
     # ... more fields for special messages
 ```
 
