@@ -35,6 +35,12 @@ Get notified when your favorite streamers go live.
 - **Smart startup behavior** - No notification flood when launching the app
 - **Per-channel control** - Disable notifications for specific channels
 - **Watch button** - Launch stream directly from notification
+- **Custom sound** - Choose a custom notification sound (WAV/OGG/MP3/FLAC), disabled by default
+- **Urgency levels** - Low, normal, or critical notification priority
+- **Configurable timeout** - Auto-dismiss after a set duration
+- **Per-platform filter** - Enable/disable notifications per platform (Twitch, YouTube, Kick)
+- **Quiet hours** - Schedule a time range where notifications are silenced (e.g., 22:00 to 08:00)
+- **Raid notifications** - Desktop notification when a Twitch channel you're chatting in gets raided
 
 ---
 
@@ -138,10 +144,17 @@ Native multi-channel chat with full feature support.
 
 ### Alerts & Events
 - **Sub/resub alerts** - Themed styling for subscription events
-- **Raid alerts** - Incoming raid notifications
+- **Raid alerts** - Incoming raid notifications with orange-themed banner (auto-hides after 15s)
 - **Gift sub alerts** - Gift subscription events
 - **Hype Chat** - Paid pinned messages with dismissable banner
 - **Hype Train banner** (Twitch) - Purple-themed banner showing level, progress, and countdown when a Hype Train is active
+- **Raid banner** (Twitch) - Orange-themed banner showing raider name and viewer count, auto-dismisses after 15 seconds
+
+### Chat Logging
+- **Persistent logs** - Per-channel JSONL or plain text logging to disk
+- **Disk rotation** - Configurable disk limit (default 100 MB) with automatic old log cleanup
+- **History on open** - Optionally load recent messages from disk logs when opening a channel
+- **Configurable** - Enable/disable, choose format, set history line count in Preferences > Chat
 
 ### Authentication
 - **Twitch OAuth** - Login to send messages

@@ -30,7 +30,17 @@ When enabled, only live channels appear in the list.
 
 ### Notifications
 
-Enable/disable desktop notifications when streams go live.
+| Setting | Description |
+|---------|-------------|
+| **Enable notifications** | Desktop notifications when streams go live |
+| **Play sound** | Play a sound with notifications (default: off) |
+| **Custom sound** | Path to a custom sound file (WAV/OGG/MP3/FLAC). Empty = system default |
+| **Urgency** | Notification priority: Low, Normal (default), Critical |
+| **Timeout** | Auto-dismiss after N seconds (0 = system default) |
+| **Platform filter** | Enable notifications per platform (Twitch, YouTube, Kick) |
+| **Quiet hours** | Enable + start/end times (e.g., 22:00 to 08:00) to silence notifications |
+| **Raid notifications** | Desktop notification when a channel you're chatting in gets raided |
+| **Test Notification** | Send a test notification to verify settings |
 
 ### Show System Tray Icon
 
@@ -152,6 +162,19 @@ Private notes attached to users via right-click in chat. Shows notebook icon in 
 - **Search filter** - Filter by name or note text
 - **Platform filter** - Filter by All / Twitch / YouTube / Kick
 
+### Chat Logging
+
+| Setting | Description |
+|---------|-------------|
+| **Enable chat logging** | Save chat messages to disk per-channel |
+| **Max disk usage** | Global disk limit for all chat logs (10-5000 MB, default 100 MB) |
+| **Log format** | JSONL (machine-readable, supports history loading) or Plain text |
+| **Load history on open** | Show recent messages from disk logs when opening a channel |
+| **History lines** | Number of recent messages to load (10-1000, default 100) |
+| **Disk usage** | Shows current disk usage of chat logs |
+
+Logs are stored at `~/.local/share/livestream-list-qt/chat_logs/{channel_key}/`.
+
 ### Emote Providers
 
 Enable/disable third-party emote sources:
@@ -260,6 +283,6 @@ Settings are stored in standard locations:
 | `~/.config/livestream-list-qt/settings.json` | All preferences |
 | `~/.config/livestream-list-qt/channels.json` | Channel list |
 | `~/.local/share/livestream-list-qt/trash.json` | Soft-deleted channels (trash bin) |
-| `~/.local/share/livestream-list-qt/` | Data directory (emote cache, whisper history, custom dictionary) |
+| `~/.local/share/livestream-list-qt/` | Data directory (emote cache, whisper history, chat logs, custom dictionary) |
 
 These are plain JSON files and can be edited manually if needed.

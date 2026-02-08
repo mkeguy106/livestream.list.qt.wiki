@@ -81,9 +81,10 @@ Special events displayed with themed styling:
 
 - **Subscriptions** - New sub and resub messages
 - **Gift subs** - Gift subscription events
-- **Raids** - Incoming raid notifications
+- **Raids** - Incoming raid notifications with orange banner showing raider name and viewer count (auto-hides after 15s)
 - **Hype Chat** (Twitch) - Paid pinned messages appear as a dismissible yellow banner at the top
 - **Hype Train banner** (Twitch) - Purple-themed banner showing level, progress bar, and countdown timer when a Hype Train is active. Powered by EventSub WebSocket. Auto-hides when the train ends.
+- **Raid banner** (Twitch) - Orange-themed banner with raider name and viewer count. Desktop notification also sent if raid notifications are enabled in Preferences.
 
 ---
 
@@ -173,6 +174,34 @@ In busy channels, scrolling up pauses the chat feed so you can read:
 ## Recent Chat History (Twitch)
 
 When joining a Twitch channel, the last ~50 messages are loaded automatically so you see chat context immediately.
+
+---
+
+## Chat Logging
+
+Persistently log chat messages to disk and optionally load them when opening a channel.
+
+### Enable
+
+Enable in **Preferences > Chat > Chat Logging**. Disabled by default.
+
+### Storage
+
+Logs are saved per-channel at `~/.local/share/livestream-list-qt/chat_logs/{channel_key}/`, organized by date.
+
+### Settings
+
+| Setting | Description |
+|---------|-------------|
+| **Enable** | Turn on/off chat logging |
+| **Max disk** | Global disk limit across all channels (default 100 MB) |
+| **Format** | JSONL (supports history loading) or Plain text |
+| **Load history** | Show recent messages from disk when opening a channel |
+| **History lines** | Number of messages to load (default 100) |
+
+### Disk Rotation
+
+Old log files are automatically deleted when total usage exceeds the disk limit. The oldest files are removed first, regardless of channel.
 
 ---
 

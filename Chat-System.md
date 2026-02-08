@@ -47,6 +47,7 @@ emote_cache_updated = Signal()           # emote pixmaps updated, repaint needed
 emote_map_updated = Signal(str)          # channel_key (or "" for all)
 whisper_received = Signal(str, object)   # platform, ChatMessage
 auth_state_changed = Signal(bool)        # True = authenticated
+raid_received = Signal(str, object)      # channel_key, ChatMessage (is_raid=True)
 ```
 
 ---
@@ -499,6 +500,47 @@ No special OAuth scopes are required for these subscriptions.
 - Countdown timer showing remaining time
 - Dismiss button to hide the banner manually
 - Auto-hides when the Hype Train ends
+
+---
+
+## Raid Banner
+
+Orange-themed banner shown when a Twitch channel receives a raid.
+
+### Detection
+
+Raids are detected via `USERNOTICE` IRC messages with `msg-id=raid` tag. The `msg-param-viewerCount` tag provides the viewer count. `ChatMessage` fields `is_raid` and `raid_viewer_count` are set accordingly.
+
+### Banner Display
+
+- Orange background theme (`#3a1500` bg, `#cc5500` border, `#ff8c00` text)
+- Shows raider name and viewer count
+- Dismiss button to hide manually
+- Auto-hides after 15 seconds
+
+### Desktop Notification
+
+When `raid_notifications_enabled` is `True` in notification settings, a desktop notification is also sent via `send_raid_notification_sync()`.
+
+---
+
+## Chat Log Store
+
+`chat/chat_log_store.py` provides persistent per-channel chat logging.
+
+### Storage
+
+- Path: `~/.local/share/livestream-list-qt/chat_logs/{channel_key}/{YYYY-MM-DD}.jsonl`
+- Formats: JSONL (default, supports history loading) or plain text
+- Buffered writes: flushes at 50 messages or every 5 seconds
+
+### Disk Rotation
+
+`enforce_disk_limit()` scans all channel log directories and deletes the oldest files globally when total usage exceeds `max_disk_mb` (default 100 MB). Runs every 60 seconds.
+
+### History Loading
+
+`load_recent_history()` reads from the most recent JSONL files and returns the last N messages (configurable, default 100). Called when opening a chat channel if enabled in settings.
 
 ---
 
