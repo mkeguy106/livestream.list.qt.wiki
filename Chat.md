@@ -31,6 +31,7 @@ Click the gear icon for a dropdown with quick toggles:
 - Show Badges
 - Show Emotes
 - Animate Emotes
+- User Card on Hover
 - Spellcheck
 - More Settings...
 
@@ -175,7 +176,8 @@ When joining a Twitch channel, the last ~50 messages are loaded automatically so
 
 ## User Interactions
 
-- **Click username** - View the user's chat history in the channel (searchable dialog)
+- **Click username** - View the user card with profile image, bio, followers, follow age, pronouns, and chat history
+- **Hover username** - Shows user card on hover (configurable, 400ms delay)
 - **Right-click message** - Context menu with:
   - Copy message
   - Reply (enter reply mode)

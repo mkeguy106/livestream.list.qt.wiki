@@ -331,18 +331,26 @@ Badges appear before username, rendered as small inline images.
 
 ## User Card Popup
 
-`UserCardPopup` (`gui/chat/user_card.py`) — a `QFrame` with `Qt.WindowType.Popup` shown on username click.
+`UserCardPopup` (`gui/chat/user_card.py`) — a `QFrame` with `Qt.WindowType.Popup` shown on username click or hover.
 
 **Content:**
+- Profile image (70x70 avatar, fetched async)
 - Display name (bold, user color), `@username`, platform label
 - Badge images rendered horizontally
 - Pronouns (Twitch only, fetched from pronouns.alejo.io API)
+- Bio / channel description
+- Follower count
+- Follow age (how long the user has followed the channel)
 - Account created date (Twitch only, fetched async via GraphQL)
 - Session message count
 - Nickname and note if set
 - Action buttons: "Chat History" and "Open Channel"
 
-**Async fetch:** `UserCardFetchWorker` fetches Twitch user info (createdAt, profileImageURL) via GraphQL and user pronouns from pronouns.alejo.io API in parallel using a background QThread.
+**Text selection:** All text labels support mouse selection. Ctrl+C copies selected text, right-click provides Copy and Copy All options.
+
+**Hover trigger:** User card appears on 400ms hover over a username (configurable via gear menu toggle "User Card on Hover"). Hovering a different username auto-closes the previous card.
+
+**Async fetch:** `_CardFetchThread` runs an event loop to fetch Twitch user info (createdAt, profileImageURL, bio, followers, followedAt) via GraphQL, profile image bytes, and user pronouns from pronouns.alejo.io API in parallel.
 
 ---
 
@@ -370,9 +378,13 @@ Predicates can be combined with plain text: `from:user hello` matches messages f
 `EmotePickerWidget` (`gui/chat/emote_picker.py`) — resizable popup with searchable emote grid.
 
 - Activated via smiley button or Ctrl+E shortcut
-- Emotes grouped by provider tabs (Twitch, 7TV, BTTV, FFZ)
+- Emotes grouped by provider tabs, ordered: platform first (Twitch, Kick), then third-party alphabetically (7TV, BTTV, FFZ)
+- Within each tab, channel-specific emotes appear first with a "Channel" label, followed by a separator line and "Global" emotes
+- Sub-only channel emotes (Twitch/Kick) are greyed out with 35% opacity and "Subscribe to use" tooltip if the user isn't subscribed
+- Deferred tab building: first tab loads immediately, remaining tabs load via timer for fast popup display
 - Click an emote to insert its name at the cursor position
 - Search bar filters emotes by name across all providers
+- Emote metadata refreshes when closing and reopening a chat (images remain cached on disk)
 
 ---
 
