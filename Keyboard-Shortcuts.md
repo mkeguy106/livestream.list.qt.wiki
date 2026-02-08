@@ -33,7 +33,8 @@ Quick reference for all keyboard shortcuts.
 | **Tab** | Complete emote name |
 | **Enter** | Send message |
 | **Ctrl+C** | Copy selected message(s) |
-| **Ctrl+F** | Toggle message search |
+| **Ctrl+E** | Open emote picker |
+| **Ctrl+F** | Toggle message search (supports predicates: from:, has:, is:) |
 | **Ctrl+W** | New Whisper dialog |
 | **Ctrl+,** | Open Chat Settings |
 | **Ctrl+Shift+E** | Refresh emotes |

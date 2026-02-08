@@ -102,6 +102,8 @@ Native multi-channel chat with full feature support.
 - **Third-party emotes** - 7TV, BTTV, FFZ support
 - **Channel badges** - Subscriber, VIP, moderator badges
 - **Tooltips** - Hover to see emote/badge name and provider
+- **Zero-width emotes** - 7TV overlay emotes that stack on top of other emotes (e.g., slide, rainbow)
+- **Emote picker** - Searchable grid of emotes by provider (Ctrl+E)
 
 ### Chat Features
 - **Tab-completion** - Press Tab while typing emote names
@@ -114,7 +116,9 @@ Native multi-channel chat with full feature support.
 - **Scroll pause** - Busy channels pause scrolling when you scroll up (auto-resumes after 5 min)
 - **Recent chat history** (Twitch) - Load ~50 recent messages when joining a channel
 - **Badge tooltips** - Descriptive titles on hover (e.g., "6-Month Subscriber")
-- **Click username** - View user's chat history
+- **User card popup** - Click username to see account age, badges, session messages, notes, and history
+- **In-chat search** - Ctrl+F with predicates: `from:user`, `has:link`, `has:emote`, `is:sub`, `is:mod`, `is:first`, `is:system`, `is:action`, `is:hype`
+- **Link tooltip previews** - Hover URLs to see page title and domain
 - **Right-click menu** - Block user, set nickname, add note, open channel
 - **User nicknames** - Set custom display names for chatters (shown as "nickname (original)")
 - **User notes** - Attach notes to users with notebook icon indicator and hover tooltip

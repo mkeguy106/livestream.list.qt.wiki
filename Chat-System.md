@@ -316,6 +316,62 @@ Badges appear before username, rendered as small inline images.
 
 ---
 
+## User Card Popup
+
+`UserCardPopup` (`gui/chat/user_card.py`) — a `QFrame` with `Qt.WindowType.Popup` shown on username click.
+
+**Content:**
+- Display name (bold, user color), `@username`, platform label
+- Badge images rendered horizontally
+- Account created date (Twitch only, fetched async via GraphQL)
+- Session message count
+- Nickname and note if set
+- Action buttons: "Chat History" and "Open Channel"
+
+**Async fetch:** `UserCardFetchWorker` fetches Twitch user info (createdAt, profileImageURL) via GraphQL in a background QThread.
+
+---
+
+## In-Chat Search Predicates
+
+`ChatSearchMixin` (`gui/chat/search_mixin.py`) provides Ctrl+F search with predicate support.
+
+**Predicates:**
+- `from:username` — filter by display name (case-insensitive partial match)
+- `has:link` — messages containing `http://` or `https://`
+- `has:emote` — messages with emote positions
+- `is:sub` — user has subscriber badge
+- `is:mod` — user has moderator badge
+- `is:first` — first-time chatter message
+- `is:system` — system messages (USERNOTICE)
+- `is:action` — /me action messages
+- `is:hype` — Hype Chat (paid pinned) messages
+
+Predicates can be combined with plain text: `from:user hello` matches messages from "user" containing "hello".
+
+---
+
+## Emote Picker
+
+`EmotePickerWidget` (`gui/chat/emote_picker.py`) — resizable popup with searchable emote grid.
+
+- Activated via smiley button or Ctrl+E shortcut
+- Emotes grouped by provider tabs (Twitch, 7TV, BTTV, FFZ)
+- Click an emote to insert its name at the cursor position
+- Search bar filters emotes by name across all providers
+
+---
+
+## Link Tooltip Previews
+
+`LinkPreviewCache` (`gui/chat/link_preview.py`) — provides page title tooltips on URL hover.
+
+- `LinkPreviewWorker` (QThread) fetches first 16KB of HTML, extracts `<title>` via regex
+- LRU cache of 200 entries, deduplicates in-flight requests
+- Shows "Loading..." while fetching, then "Page Title\ndomain.com"
+
+---
+
 ## Authentication
 
 ### Twitch OAuth
