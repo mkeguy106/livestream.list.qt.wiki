@@ -106,6 +106,7 @@ Native multi-channel chat with full feature support.
 ### Emotes & Badges
 - **Platform emotes** - Twitch native emotes; Kick emotes parsed inline from chat messages
 - **Third-party emotes** - 7TV, BTTV, FFZ support
+- **HiDPI emote rendering** - Emotes render at native resolution on high-DPI displays using 2x/3x image variants
 - **Channel badges** - Subscriber, VIP, moderator badges
 - **Tooltips** - Hover to see emote/badge name and provider
 - **Zero-width emotes** - 7TV overlay emotes that stack on top of other emotes (e.g., slide, rainbow)
