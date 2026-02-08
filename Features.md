@@ -141,6 +141,7 @@ Native multi-channel chat with full feature support.
 - **Raid alerts** - Incoming raid notifications
 - **Gift sub alerts** - Gift subscription events
 - **Hype Chat** - Paid pinned messages with dismissable banner
+- **Hype Train banner** (Twitch) - Purple-themed banner showing level, progress, and countdown when a Hype Train is active
 
 ### Authentication
 - **Twitch OAuth** - Login to send messages
@@ -269,3 +270,17 @@ Window size and position are saved between sessions.
 
 - Remembers last window size
 - Restores on next launch
+
+---
+
+## Always on Top
+
+Keep the app windows above all other windows.
+
+- **Main window** - Toggle via View menu → "Always on Top"
+- **Chat window** - Toggle via gear menu → "Always on Top"
+- **Independent controls** - Main window and chat window have separate toggles
+- **KDE Plasma support** - Uses KWin scripting on Plasma to avoid window recreation on Wayland
+- **Cross-desktop fallback** - Uses Qt `WindowStaysOnTopHint` on other desktop environments
+- **Persistent** - Both settings are saved and restored on next launch
+- **Export/import** - Included in config export/import

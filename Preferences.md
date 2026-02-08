@@ -44,6 +44,12 @@ When enabled, closing the window minimizes to tray instead of quitting.
 
 Start the app automatically when you log in.
 
+### Always on Top (Main Window)
+
+Keep the main window above all other windows. Toggle via **View menu > Always on Top**.
+
+Uses KWin scripting on KDE Plasma (avoids window recreation on Wayland), falls back to Qt `WindowStaysOnTopHint` on other desktops. Persists across sessions and is included in config export/import.
+
 ---
 
 ## Accounts Tab
@@ -107,6 +113,7 @@ YouTube uses browser cookies instead of OAuth.
 | **Banner colors** | Title banner background and text |
 | **Deleted messages** | How to display moderated messages: Strikethrough (default), Truncated, or Hidden |
 | **Emote cache size** | Disk cache limit (50-5000 MB) |
+| **Always on Top** | Keep chat window above all other windows (gear menu toggle). Uses KWin scripting on KDE Plasma, Qt flag on other desktops. Persists across sessions. |
 
 ### Highlight Keywords
 

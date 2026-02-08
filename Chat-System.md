@@ -476,6 +476,32 @@ class ChatEmote:
 
 ---
 
+## Hype Train Banner
+
+`DismissibleBanner` in `chat_widget.py` displays a purple-themed banner when a Twitch Hype Train is active.
+
+### EventSub Integration
+
+Hype Train events are received via EventSub WebSocket. The manager subscribes to Hype Train events per Twitch channel using the broadcaster ID obtained from the IRC ROOMSTATE message on channel join.
+
+**Subscribed events:**
+- `channel.hype_train.begin` — Train started
+- `channel.hype_train.progress` — Level/progress updated
+- `channel.hype_train.end` — Train ended
+
+No special OAuth scopes are required for these subscriptions.
+
+### Banner Display
+
+- Purple background theme matching Twitch Hype Train branding
+- Shows current level indicator (e.g., "Level 3")
+- Animated progress bar showing progress toward the next level
+- Countdown timer showing remaining time
+- Dismiss button to hide the banner manually
+- Auto-hides when the Hype Train ends
+
+---
+
 ## Pop-out Windows
 
 Right-click a tab to pop it out into a standalone window:

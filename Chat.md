@@ -33,6 +33,7 @@ Click the gear icon for a dropdown with quick toggles:
 - Animate Emotes
 - User Card on Hover
 - Spellcheck
+- Always on Top
 - More Settings...
 
 ---
@@ -82,6 +83,7 @@ Special events displayed with themed styling:
 - **Gift subs** - Gift subscription events
 - **Raids** - Incoming raid notifications
 - **Hype Chat** (Twitch) - Paid pinned messages appear as a dismissible yellow banner at the top
+- **Hype Train banner** (Twitch) - Purple-themed banner showing level, progress bar, and countdown timer when a Hype Train is active. Powered by EventSub WebSocket. Auto-hides when the train ends.
 
 ---
 
