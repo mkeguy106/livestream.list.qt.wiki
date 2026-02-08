@@ -226,15 +226,24 @@ Custom `QAbstractListModel` that manages the message buffer with deferred trimmi
 
 ### Twitch
 
-Uses the `@reply-parent-msg-id` IRC tag on PRIVMSG to identify the parent message. `ChatMessage` stores `reply_parent_display_name` and `reply_parent_text` for rendering context.
+Uses the `@reply-parent-msg-id` IRC tag on PRIVMSG to identify the parent message. `ChatMessage` stores `reply_parent_msg_id`, `reply_parent_display_name`, and `reply_parent_text` for rendering and thread collection.
 
 ### Kick
 
-Uses the `reply_to_original_message_id` field in the `POST /public/v1/chat` API payload.
+Uses `metadata.original_message.id` for the parent message ID, and `reply_to_original_message_id` field in the `POST /public/v1/chat` API payload for sending replies.
 
 ### Rendering
 
-The delegate renders a small reply context block above the message showing the parent author and text.
+The delegate renders a small reply context block above the message showing the parent author and text. Clicking the reply context opens a `ReplyThreadDialog`.
+
+### Reply Thread Popup
+
+`ReplyThreadDialog` (`gui/chat/chat_widget.py`) shows the full reply thread when clicking reply context:
+
+- Collects the root message and all descendants (replies to replies) by walking `reply_parent_msg_id` chains
+- Displays messages chronologically with full rendering (emotes, badges, timestamps)
+- Live updates: new replies appear in real-time
+- Supports Ctrl+F search, Ctrl+C copy, and Ctrl+Wheel font size
 
 ---
 
@@ -306,6 +315,10 @@ Badge images are cached per-channel to avoid showing the wrong channel's subscri
 - **Channel badges** - Subscriber tiers, VIP, moderator
 - **Special badges** - Hype Train, predictions, etc.
 
+### Prediction Badges
+
+Prediction badges include the chosen outcome color in the tooltip. The badge ID format is `predictions/blue-1` or `predictions/pink-2` — the color is extracted from the version string and displayed as "Predicted: Blue" or "Predicted: Pink".
+
 ### Loading
 
 Badges load alongside emotes from the platform's badge API.
@@ -323,12 +336,13 @@ Badges appear before username, rendered as small inline images.
 **Content:**
 - Display name (bold, user color), `@username`, platform label
 - Badge images rendered horizontally
+- Pronouns (Twitch only, fetched from pronouns.alejo.io API)
 - Account created date (Twitch only, fetched async via GraphQL)
 - Session message count
 - Nickname and note if set
 - Action buttons: "Chat History" and "Open Channel"
 
-**Async fetch:** `UserCardFetchWorker` fetches Twitch user info (createdAt, profileImageURL) via GraphQL in a background QThread.
+**Async fetch:** `UserCardFetchWorker` fetches Twitch user info (createdAt, profileImageURL) via GraphQL and user pronouns from pronouns.alejo.io API in parallel using a background QThread.
 
 ---
 
@@ -416,6 +430,7 @@ class ChatMessage:
     badges: list[ChatBadge]
     is_action: bool = False
     is_system: bool = False
+    reply_parent_msg_id: str = ""
     reply_parent_display_name: str = ""
     reply_parent_text: str = ""
     is_whisper: bool = False

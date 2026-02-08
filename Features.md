@@ -110,13 +110,15 @@ Native multi-channel chat with full feature support.
 - **@mention autocomplete** - Type @ to suggest usernames from chat
 - **@mention highlighting** - Messages mentioning you are highlighted with tab flashing
 - **Reply to messages** - Right-click → Reply, with visual indicator showing parent message
-- **Conversation view** - Click @mention or reply to see the back-and-forth conversation
+- **Reply thread popup** - Click reply context to open full reply thread in a dedicated window
+- **Conversation view** - Click @mention to see the back-and-forth conversation
 - **Whispers/DMs** (Twitch) - Send and receive direct messages
 - **Spellcheck** - Real-time spellcheck with custom dictionary
+- **Smooth scrolling** - Animated scroll on new messages (150ms ease-out) with instant jump for manual scroll-to-bottom
 - **Scroll pause** - Busy channels pause scrolling when you scroll up (auto-resumes after 5 min)
 - **Recent chat history** (Twitch) - Load ~50 recent messages when joining a channel
-- **Badge tooltips** - Descriptive titles on hover (e.g., "6-Month Subscriber")
-- **User card popup** - Click username to see account age, badges, session messages, notes, and history
+- **Badge tooltips** - Descriptive titles on hover (e.g., "6-Month Subscriber", "Predicted: Blue")
+- **User card popup** - Click username to see account age, pronouns, badges, session messages, notes, and history
 - **In-chat search** - Ctrl+F with predicates: `from:user`, `has:link`, `has:emote`, `is:sub`, `is:mod`, `is:first`, `is:system`, `is:action`, `is:hype`
 - **Link tooltip previews** - Hover URLs to see page title and domain
 - **Right-click menu** - Block user, set nickname, add note, open channel
