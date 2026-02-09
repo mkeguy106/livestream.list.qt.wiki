@@ -180,10 +180,10 @@ If missing:
 
 ```bash
 # Check for errors
-flatpak run life.covert.livestreamListQt 2>&1
+flatpak run app.livestreamlist.LivestreamListQt 2>&1
 
 # Reinstall if needed
-flatpak uninstall life.covert.livestreamListQt
+flatpak uninstall app.livestreamlist.LivestreamListQt
 flatpak install --user ~/Downloads/livestreamListQt-*.flatpak
 ```
 

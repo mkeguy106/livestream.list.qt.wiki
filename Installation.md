@@ -30,7 +30,7 @@ flatpak install --user ~/Downloads/livestreamListQt-v*.flatpak
 
 ```bash
 # From terminal
-flatpak run life.covert.livestreamListQt
+flatpak run app.livestreamlist.LivestreamListQt
 
 # Or launch from your application menu: "Livestream List (Qt)"
 ```
@@ -124,7 +124,7 @@ sudo apt install yt-dlp  # Debian/Ubuntu
 ### Flatpak
 
 ```bash
-flatpak uninstall life.covert.livestreamListQt
+flatpak uninstall app.livestreamlist.LivestreamListQt
 ```
 
 ### Source Installation
