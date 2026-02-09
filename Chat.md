@@ -66,7 +66,7 @@ The built-in chat supports emotes from multiple providers:
 | **FFZ** | FrankerFaceZ emotes (channel + global) |
 
 Additional emote features:
-- **Animated emotes** - GIF/WEBP animations with configurable toggle
+- **Animated emotes** - GIF/WEBP animations with configurable toggle, animated in picker with viewport culling
 - **Zero-width emotes** - Overlay emotes supported
 - **User emotes** - Twitch subscriber emotes from other channels (requires `user:read:emotes` scope)
 - **Emote scaling** - Emotes scale with font size
@@ -81,10 +81,10 @@ Special events displayed with themed styling:
 
 - **Subscriptions** - New sub and resub messages
 - **Gift subs** - Gift subscription events
-- **Raids** - Incoming raid notifications with orange banner showing raider name and viewer count (auto-hides after 15s)
+- **Raids** - Incoming raid notifications with orange banner showing raider name, viewer count, and live countdown timer (120 seconds)
 - **Hype Chat** (Twitch) - Paid pinned messages appear as a dismissible yellow banner at the top
 - **Hype Train banner** (Twitch) - Purple-themed banner showing level, progress bar, and countdown timer when a Hype Train is active. Powered by EventSub WebSocket. Auto-hides when the train ends.
-- **Raid banner** (Twitch) - Orange-themed banner with raider name and viewer count. Desktop notification also sent if raid notifications are enabled in Preferences.
+- **Raid banner** (Twitch) - Orange-themed banner with raider name, viewer count, and live countdown timer (120 seconds). Desktop notification also sent if raid notifications are enabled in Preferences.
 
 ---
 

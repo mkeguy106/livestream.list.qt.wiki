@@ -62,6 +62,36 @@ Uses KWin scripting on KDE Plasma (avoids window recreation on Wayland), falls b
 
 ---
 
+## Appearance Tab
+
+### Theme Selection
+
+Choose from 6 built-in themes or create custom themes:
+
+| Theme | Description |
+|-------|-------------|
+| **Dark** | Default dark theme |
+| **Light** | Light theme |
+| **High Contrast** | High contrast for accessibility |
+| **Nord** | Nord color palette |
+| **Monokai** | Monokai color scheme |
+| **Solarized** | Solarized dark |
+
+### Theme Editor
+
+Click **Customize** to open the theme editor:
+
+- Colors grouped by category (Backgrounds, Chat, UI, etc.)
+- Click any color swatch to open the color picker
+- Reset individual colors to the base theme value
+- **Save** / **Save As** to create custom themes
+- **Import** / **Export** for sharing themes as JSON files
+- **Delete** to remove custom themes
+
+Changes preview live as you edit.
+
+---
+
 ## Accounts Tab
 
 ### Twitch

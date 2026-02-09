@@ -229,7 +229,11 @@ monitor.reset_all_sessions()
 | `gui/chat/message_delegate.py` | Message rendering |
 | `chat/manager.py` | Chat orchestration |
 | `chat/connections/*.py` | Platform-specific connections |
-| `chat/emotes/cache.py` | Shared emote pixmaps |
+| `gui/chat/emote_picker.py` | Emote picker popup with animated emotes |
+| `gui/dialogs/theme_editor.py` | Theme customization editor |
+| `core/theme_data.py` | Theme serialization and import/export |
+| `chat/emotes/cache.py` | Two-tier emote cache (memory LRU + disk) |
+| `chat/emotes/image.py` | ImageSet/ImageRef emote image management |
 | `core/monitor.py` | Channel/stream state |
 | `core/settings.py` | Configuration |
 | `core/models.py` | Data classes |

@@ -111,6 +111,9 @@ Native multi-channel chat with full feature support.
 - **Tooltips** - Hover to see emote/badge name and provider
 - **Zero-width emotes** - 7TV overlay emotes that stack on top of other emotes (e.g., slide, rainbow)
 - **Emote picker** - Searchable grid organized by provider (Ctrl+E), channel emotes first with separator, sub-only emotes greyed out
+- **Animated emotes in picker** - Emotes animate in the picker with viewport culling (only visible emotes use CPU)
+- **Emote picker filter** - Dropdown to filter by All / Animated / Static
+- **Emote picker auto-download** - Missing emotes download on open, channel emotes prioritized over global
 
 ### Chat Features
 - **Tab-completion** - Press Tab while typing emote names
@@ -145,11 +148,11 @@ Native multi-channel chat with full feature support.
 
 ### Alerts & Events
 - **Sub/resub alerts** - Themed styling for subscription events
-- **Raid alerts** - Incoming raid notifications with orange-themed banner (auto-hides after 15s)
+- **Raid alerts** - Incoming raid notifications with orange-themed banner and live countdown timer (120 seconds)
 - **Gift sub alerts** - Gift subscription events
 - **Hype Chat** - Paid pinned messages with dismissable banner
 - **Hype Train banner** (Twitch) - Purple-themed banner showing level, progress, and countdown when a Hype Train is active
-- **Raid banner** (Twitch) - Orange-themed banner showing raider name and viewer count, auto-dismisses after 15 seconds
+- **Raid banner** (Twitch) - Orange-themed banner showing raider name, viewer count, and live countdown timer (120 seconds)
 
 ### Chat Logging
 - **Persistent logs** - Per-channel JSONL or plain text logging to disk
@@ -248,6 +251,43 @@ Bulk operations on multiple channels.
 - Trash bin for soft-delete with restore
 - Delete selected channels in bulk
 - Exit selection mode when done
+
+---
+
+## Theme System
+
+Customize the look and feel with built-in and custom themes.
+
+### Built-in Themes
+
+6 built-in themes are available:
+
+| Theme | Description |
+|-------|-------------|
+| **Dark** | Default dark theme |
+| **Light** | Light theme |
+| **High Contrast** | High contrast for accessibility |
+| **Nord** | Nord color palette |
+| **Monokai** | Monokai color scheme |
+| **Solarized** | Solarized dark |
+
+### Quick Theme Cycling
+
+Click the theme button in the toolbar to cycle through all built-in themes.
+
+### Theme Editor
+
+Open **Preferences > Appearance** to access the full theme editor:
+
+- Select a built-in theme as a starting point
+- Customize individual colors by category (Backgrounds, Chat, UI, etc.)
+- Live preview as you edit
+- Save custom themes
+- Import/export themes as JSON files
+
+### Stream List Alternating Row Colors
+
+The stream list uses alternating row background colors from the active theme for readability.
 
 ---
 

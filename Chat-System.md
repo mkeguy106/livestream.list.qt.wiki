@@ -173,22 +173,25 @@ All elements are positioned manually using `QPainter` for precise control.
 
 ### EmoteCache (`chat/emotes/cache.py`)
 
-Shared pixmap dictionary for all loaded emotes:
+Two-tier cache (memory LRU + disk) for emote images:
 
-```python
-class EmoteCache:
-    _emotes: dict[str, QPixmap] = {}
+- **Memory cache**: LRU with 2000 entry limit for fast rendering
+- **Disk cache**: Up to 500 MB (configurable) of raw image files (.raw for animated, .png for static)
+- **Priority queue**: Downloads use `DOWNLOAD_PRIORITY_HIGH` (0) or `DOWNLOAD_PRIORITY_LOW` (1) for ordering
+- **Animation support**: Detects animated images at decode time via `_is_animated()`, stores raw bytes for frame extraction
+- **`animated_dict`**: Maps cache keys to extracted frame lists (`list[QPixmap]`) with per-frame delays
+- **`has_animation_data(key)`**: Returns `True` if the key has raw data on disk (needed for frame extraction)
+- **`request_animation_frames(key)`**: Queues frame extraction from raw data for animated emotes
+- **Stale-while-revalidate**: User emotes are served from cache while being refreshed in the background
 
-    @classmethod
-    def get(cls, emote_id: str) -> Optional[QPixmap]:
-        return cls._emotes.get(emote_id)
+### ImageSet / ImageRef (`chat/emotes/image.py`)
 
-    @classmethod
-    def set(cls, emote_id: str, pixmap: QPixmap):
-        cls._emotes[emote_id] = pixmap
-```
+Emotes are represented as `ImageSet` objects containing `ImageRef` entries at multiple scales (1x, 2x, 3x):
 
-Pixmaps are cached in memory for fast rendering.
+- `ImageSet.get_image_or_loaded(scale)` returns the best available image, preferring the requested scale
+- `ImageSet.prefetch(scale, priority)` queues a download without blocking
+- `ImageRef.request(priority)` calls through to `EmoteCache.request()` with the emote's URL and cache key
+- `ImageSpec` dataclass defines the URL, cache key, scale, and `animated` flag per variant
 
 ---
 
@@ -385,7 +388,35 @@ Predicates can be combined with plain text: `from:user hello` matches messages f
 - Deferred tab building: first tab loads immediately, remaining tabs load via timer for fast popup display
 - Click an emote to insert its name at the cursor position
 - Search bar filters emotes by name across all providers
+- **Filter dropdown**: "All", "Animated", "Static" — filters by emote type using `cache.has_animation_data()`. Combines with search text.
 - Emote metadata refreshes when closing and reopening a chat (images remain cached on disk)
+
+### Animated Emotes in Picker
+
+Emotes that support animation (GIF/WEBP) play their animation frames directly in the picker grid:
+
+- `_detect_animated_buttons()` scans all buttons on open and identifies emotes with animation data
+- `_on_gif_tick()` advances frames only for buttons visible in the scroll viewport (CPU-conscious)
+- Frame selection respects per-frame delays via `_pick_frame()`
+- GIF timer connects on show, disconnects on hide to avoid unnecessary work
+- `_gif_connected` flag prevents duplicate signal connections
+
+### Priority Downloads for Missing Emotes
+
+When the picker opens, `_request_missing_emotes()` triggers downloads for any emotes not yet cached:
+
+- Channel-specific emotes use `DOWNLOAD_PRIORITY_HIGH`
+- Global emotes use `DOWNLOAD_PRIORITY_LOW`
+- Uses `ImageSet.prefetch()` which checks `has_in_memory` and `is_pending` to skip already-loaded emotes
+
+### Late-Arriving Animation Detection
+
+Third-party emotes (7TV, BTTV, FFZ) may not be downloaded when the picker first opens. The `refresh_icons()` method handles this:
+
+- Called by `_do_emote_repaint()` when `emote_cache_updated` fires after downloads complete
+- When setting a new icon, checks `has_animation_data()` for the newly-loaded emote
+- If animated, appends to `_animated_buttons` and requests animation frames
+- Connects the GIF timer if not already connected
 
 ---
 
@@ -513,10 +544,11 @@ Raids are detected via `USERNOTICE` IRC messages with `msg-id=raid` tag. The `ms
 
 ### Banner Display
 
-- Orange background theme (`#3a1500` bg, `#cc5500` border, `#ff8c00` text)
+- Orange background theme (colors from active theme)
 - Shows raider name and viewer count
+- Live countdown timer showing "(Ns remaining)" updated every second
 - Dismiss button to hide manually
-- Auto-hides after 15 seconds
+- Auto-hides after 120 seconds (2 minutes)
 
 ### Desktop Notification
 
