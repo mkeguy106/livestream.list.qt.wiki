@@ -107,10 +107,11 @@ Native multi-channel chat with full feature support.
 - **Platform emotes** - Twitch native emotes; Kick emotes parsed inline from chat messages
 - **Third-party emotes** - 7TV, BTTV, FFZ support
 - **HiDPI emote rendering** - Emotes render at native resolution on high-DPI displays using 2x/3x image variants
-- **Concurrent emote downloads** - Emote images download concurrently (up to 10 at a time with connection pooling) for faster chat emote loading
+- **Optimized emote loading** - Concurrent downloads (10 at a time), shared sessions, raw-bytes disk cache, and off-thread image decoding for fast emote loading
 - **Channel badges** - Subscriber, VIP, moderator badges
 - **Tooltips** - Hover to see emote/badge name and provider
 - **Zero-width emotes** - 7TV overlay emotes that stack on top of other emotes (e.g., slide, rainbow)
+- **FFZ animated emotes** - Animated FFZ emotes (GIF/WEBP) play in chat and the emote picker
 - **Emote picker** - Searchable grid organized by provider (Ctrl+E), channel emotes first with separator, sub-only emotes greyed out
 - **Animated emotes in picker** - Emotes animate in the picker with viewport culling (only visible emotes use CPU)
 - **Emote picker filter** - Dropdown to filter by All / Animated / Static

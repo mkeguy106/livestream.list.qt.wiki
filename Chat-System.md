@@ -183,7 +183,7 @@ Two-tier cache (memory LRU + disk) for emote images:
 - **`has_animation_data(key)`**: Returns `True` if the key has raw data on disk (needed for frame extraction)
 - **`request_animation_frames(key)`**: Queues frame extraction from raw data for animated emotes
 - **Stale-while-revalidate**: User emotes are served from cache while being refreshed in the background
-- **Concurrent downloads**: Emote images are downloaded concurrently (up to 10 at a time) using connection pooling via `aiohttp.TCPConnector`, significantly reducing emote load times when joining channels
+- **Optimized emote pipeline**: Emote images download concurrently (up to 10 at a time) with shared `aiohttp` sessions and connection pooling across provider API calls and image fetches. Disk cache stores raw bytes directly (no PNG re-encode), and `QImage` decoding happens off the main thread — only the final `QPixmap` conversion runs on the Qt main thread. Together these optimizations significantly reduce emote load times when joining channels.
 
 ### ImageSet / ImageRef (`chat/emotes/image.py`)
 
