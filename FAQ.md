@@ -29,6 +29,10 @@ YouTube chat requires browser cookies to authenticate. See [YouTube Cookies Setu
 
 Even with cookies, subscriber-only chats won't work. See [[Known-Issues#youtube-subscriber-only-chat-restrictions]].
 
+### My YouTube cookies expired. Do I need to re-import them?
+
+Not if you originally imported them via **Import from Browser** in Preferences > Accounts. The app will automatically re-extract fresh cookies from the same browser when it detects expiry. You'll see a "YouTube cookies refreshed automatically" message in the status bar. If the auto-refresh fails (e.g., you're no longer logged into YouTube in that browser), you'll see the standard error banner and need to re-import manually.
+
 ### Why do I need cookies for YouTube?
 
 YouTube doesn't provide a public API for chat like Twitch does. The app uses your browser cookies to authenticate with YouTube's internal API. This is the only way to send messages without embedding a full browser.

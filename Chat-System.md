@@ -99,7 +99,7 @@ Requires OAuth 2.1 + PKCE authentication.
 
 Uses polling for reading, internal API for sending.
 
-Requires browser cookies for any functionality. Detects expired cookies by checking the `LOGGED_IN` flag in the live_chat HTML response and shows a clear "YouTube login expired" error banner.
+Requires browser cookies for any functionality. Detects expired cookies by checking the `LOGGED_IN` flag in the live_chat HTML response. When cookies were imported via "Import from Browser", the app automatically re-extracts fresh cookies from the same browser (`CookieRefreshWorker` in manager.py). This is a one-shot attempt per session — if the browser also has expired cookies, the standard error banner is shown.
 
 ---
 
@@ -474,6 +474,8 @@ Secure flow:
 ### YouTube Cookies
 
 No OAuth - uses browser cookies imported manually or from browser.
+
+**Auto-refresh:** When cookies are imported via "Import from Browser", the app remembers the browser ID (stored in `YouTubeSettings.cookie_browser`). If expired cookies are detected on connect, `CookieRefreshWorker` headlessly re-extracts from the same browser via `extract_cookies_headless()`. Controlled by `YouTubeSettings.cookie_auto_refresh` (default: enabled). The auto-refresh guard (`_yt_cookie_auto_refresh_attempted`) is one-shot per session to prevent infinite loops when the browser itself has expired cookies.
 
 ---
 

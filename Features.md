@@ -165,7 +165,7 @@ Native multi-channel chat with full feature support.
 ### Authentication
 - **Twitch OAuth** - Login to send messages
 - **Kick OAuth 2.1 + PKCE** - Secure login for Kick chat
-- **YouTube cookies** - Import from browser for YouTube chat (expired cookie detection with clear error messaging)
+- **YouTube cookies** - Import from browser for YouTube chat with automatic cookie refresh on expiry
 
 See [[Chat]] for full documentation.
 
