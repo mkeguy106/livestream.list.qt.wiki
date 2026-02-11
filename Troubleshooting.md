@@ -115,6 +115,18 @@ If missing:
 
 ---
 
+## YouTube Chat Shows "Login Expired" Error
+
+**Cause:** YouTube browser cookies have expired. The app checks the `LOGGED_IN` flag in YouTube's response and shows a clear error banner when cookies are stale.
+
+**Solution:**
+1. Open your browser and sign into YouTube
+2. Re-export your cookies (SID, HSID, SSID, APISID, SAPISID)
+3. Paste them into Preferences > Accounts > YouTube Cookies
+4. Reopen the chat channel
+
+---
+
 ## YouTube Channels Not Detecting Live Status
 
 ### Channel not showing as live

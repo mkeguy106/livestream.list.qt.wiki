@@ -99,7 +99,7 @@ Requires OAuth 2.1 + PKCE authentication.
 
 Uses polling for reading, internal API for sending.
 
-Requires browser cookies for any functionality.
+Requires browser cookies for any functionality. Detects expired cookies by checking the `LOGGED_IN` flag in the live_chat HTML response and shows a clear "YouTube login expired" error banner.
 
 ---
 
@@ -361,6 +361,9 @@ Badges appear before username, rendered as small inline images.
 - Follower count
 - Follow age (how long the user has followed the channel)
 - Account created date (Twitch only, fetched async via GraphQL)
+- Subscriber count (YouTube, scraped from /about page)
+- Join date (YouTube, scraped from /about page)
+- Country (YouTube, scraped from /about page)
 - Session message count
 - Nickname and note if set
 - Action buttons: "Chat History" and "Open Channel"
@@ -369,7 +372,7 @@ Badges appear before username, rendered as small inline images.
 
 **Hover trigger:** User card appears on 400ms hover over a username (configurable via gear menu toggle "User Card on Hover"). Hovering a different username auto-closes the previous card.
 
-**Async fetch:** `_CardFetchThread` runs an event loop to fetch Twitch user info (createdAt, profileImageURL, bio, followers, followedAt) via GraphQL, profile image bytes, and user pronouns from pronouns.alejo.io API in parallel.
+**Async fetch:** `_CardFetchThread` runs an event loop to fetch user info in parallel. For Twitch: createdAt, profileImageURL, bio, followers, followedAt via GraphQL, profile image bytes, and pronouns from pronouns.alejo.io. For YouTube: avatar, bio, subscriber count, join date, and country scraped from the channel's /about page.
 
 ---
 

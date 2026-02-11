@@ -130,7 +130,7 @@ Native multi-channel chat with full feature support.
 - **Scroll pause** - Busy channels pause scrolling when you scroll up (auto-resumes after 5 min)
 - **Recent chat history** (Twitch) - Load ~50 recent messages when joining a channel
 - **Badge tooltips** - Descriptive titles on hover (e.g., "6-Month Subscriber", "Predicted: Blue")
-- **User card popup** - Click or hover username to see profile image, bio, followers, follow age, pronouns, badges, session messages, notes, and history
+- **User card popup** - Click or hover username to see profile image, bio, followers, follow age, pronouns, badges, session messages, notes, and history (YouTube: avatar, bio, subscriber count, join date, country)
 - **User card text selection** - Select and copy text from user cards (Ctrl+C or right-click)
 - **In-chat search** - Ctrl+F with predicates: `from:user`, `has:link`, `has:emote`, `is:sub`, `is:mod`, `is:first`, `is:system`, `is:action`, `is:hype`
 - **Link tooltip previews** - Hover URLs to see page title and domain
@@ -165,7 +165,7 @@ Native multi-channel chat with full feature support.
 ### Authentication
 - **Twitch OAuth** - Login to send messages
 - **Kick OAuth 2.1 + PKCE** - Secure login for Kick chat
-- **YouTube cookies** - Import from browser for YouTube chat
+- **YouTube cookies** - Import from browser for YouTube chat (expired cookie detection with clear error messaging)
 
 See [[Chat]] for full documentation.
 
