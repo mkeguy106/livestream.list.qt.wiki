@@ -151,13 +151,20 @@ Send and receive Twitch whispers (DMs) directly in the app:
 
 ---
 
-## Spellcheck
+## Spellcheck & Auto-Correct
 
 Real-time spellcheck underlines misspelled words as you type:
 - Right-click or click underlined words for correction suggestions (up to 5)
 - "Add to Dictionary" option to save custom words
 - Custom dictionary is stored in the app's data directory
 - Toggle on/off via the gear icon quick settings
+
+**Auto-correct** automatically fixes obvious typos as you type:
+- When you finish a misspelled word (space + next letter), it's replaced with the correct spelling
+- Only triggers for high-confidence corrections (unambiguous typos like "teh" → "the")
+- Ambiguous words (e.g., "helo" which could be "help" or "hell") are left underlined in red
+- Corrected words are highlighted with a green underline for 3 seconds
+- Toggle independently in Preferences > Chat (requires spellcheck to be enabled)
 
 ---
 

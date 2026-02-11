@@ -240,7 +240,7 @@ monitor.reset_all_sessions()
 | `chat/whisper_store.py` | Whisper conversation persistence |
 | `gui/chat/spell_completer.py` | Spellcheck correction popup |
 | `gui/chat/mention_completer.py` | @mention autocomplete |
-| `chat/spellcheck/checker.py` | Spellcheck engine |
+| `chat/spellcheck/checker.py` | Spellcheck engine + autocorrect confidence logic |
 | `gui/chat/message_model.py` | Chat message list model with deferred trim |
 | `api/*.py` | Platform API clients |
 

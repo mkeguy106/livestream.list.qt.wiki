@@ -262,20 +262,34 @@ The delegate renders a small reply context block above the message showing the p
 
 ---
 
-## Spellcheck
+## Spellcheck & Auto-Correct
 
 ### Architecture
 
 - **Engine**: `SpellChecker` (`chat/spellcheck/checker.py`) — hunspell-based via the `spellchecker` library
 - **UI**: `SpellCompleter` (`gui/chat/spell_completer.py`) — popup showing correction suggestions
+- **Autocorrect**: `get_confident_correction()` on `SpellChecker` — returns a fix only when confidence is high
 - **Custom dictionary**: Stored in the app's data directory, persists user-added words
+- **Rendering**: Red wavy underlines (misspelled) and green straight underlines (autocorrected) drawn in `ChatInput.paintEvent()`
 
-### Flow
+### Spellcheck Flow
 
-1. Text input triggers spellcheck on word boundaries
-2. Misspelled words are underlined
-3. Right-click shows corrections via `SpellCompleter`
-4. User can add words to custom dictionary
+1. Text input triggers debounced spellcheck (150ms) on `textChanged`
+2. `SpellChecker.check_text()` returns misspelled word ranges
+3. Misspelled words get red wavy underlines via `paintEvent()`
+4. Click or right-click shows corrections via `SpellCompleter`
+5. User can add words to custom dictionary
+
+### Autocorrect Flow
+
+1. During `_run_check()`, each misspelled word is checked for "past" status (text after word starts with space + alpha char — meaning the user has moved on to the next word)
+2. For past words, `get_confident_correction()` is called
+3. **Confidence rule**: correct if only 1 candidate exists, OR top candidate frequency >= 5x the second candidate (e.g., "teh" → "the" at 277:1 ratio = yes, "helo" → "help"/"hell" at 1.9:1 = no)
+4. Confident corrections are applied via `setText()` with `blockSignals(True)` to prevent infinite recursion
+5. Corrections are applied end-to-start to preserve earlier character positions
+6. Case is preserved: all-caps stays all-caps, title-case stays title-case
+7. Corrected words get a green straight underline for 3 seconds (via `_green_timer`)
+8. Settings: `autocorrect_enabled` in `BuiltinChatSettings`, togglable independently from spellcheck
 
 ---
 

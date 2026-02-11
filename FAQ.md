@@ -100,7 +100,11 @@ Press **Ctrl+F** in the chat window to toggle the message search bar. Type to fi
 
 ### What does spellcheck do?
 
-When enabled (Preferences > Chat), misspelled words are underlined as you type. Right-click an underlined word to see correction suggestions. You can add words to a custom dictionary so they won't be flagged again.
+When enabled (Preferences > Chat), misspelled words are underlined in red as you type. Right-click an underlined word to see correction suggestions. You can add words to a custom dictionary so they won't be flagged again.
+
+### What is auto-correct?
+
+Auto-correct automatically fixes obvious typos when you move past a misspelled word (type space + start the next word). Only high-confidence corrections are applied — for example, "teh" is corrected to "the" because it's unambiguous, but "helo" is left underlined because it could be "help" or "hell". Corrected words show a green underline for 3 seconds. You can toggle auto-correct independently from spellcheck in Preferences > Chat.
 
 ---
 

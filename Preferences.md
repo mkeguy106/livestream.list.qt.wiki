@@ -145,6 +145,7 @@ YouTube uses browser cookies instead of OAuth.
 | **Animate emotes** | GIF/WEBP animation |
 | **User card on hover** | Show user card when hovering usernames (default: enabled) |
 | **Spellcheck** | Real-time spellcheck with custom dictionary |
+| **Auto-correct** | Automatically fix obvious typos (requires spellcheck enabled) |
 | **Max messages** | Buffer limit (reduces memory) |
 | **Alternating row colors** | Even/odd row backgrounds (customizable) |
 | **Mention highlight color** | Background for @mention messages |
