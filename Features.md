@@ -338,6 +338,7 @@ Keep the app windows above all other windows.
 - **Chat window** - Toggle via gear menu → "Always on Top"
 - **Independent controls** - Main window and chat window have separate toggles
 - **KDE Plasma support** - Uses KWin scripting on Plasma to avoid window recreation on Wayland
+- **Flatpak support** - KWin D-Bus calls work from inside the Flatpak sandbox via `flatpak-spawn --host`
 - **Cross-desktop fallback** - Uses Qt `WindowStaysOnTopHint` on other desktop environments
 - **Persistent** - Both settings are saved and restored on next launch
 - **Export/import** - Included in config export/import

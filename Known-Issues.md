@@ -83,7 +83,7 @@ Works on GNOME 40+.
 | Browser data access | Blocked | Use browser extensions to export cookies |
 | Streamlink | Host system | Install Streamlink on host, not in Flatpak |
 
-The Flatpak uses `flatpak-spawn --host` to access host system programs like Streamlink and browsers.
+The Flatpak uses `flatpak-spawn --host` to access host system programs like Streamlink, browsers, and KWin D-Bus (for Always on Top on KDE Plasma).
 
 ---
 
