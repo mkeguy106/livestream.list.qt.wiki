@@ -185,6 +185,33 @@ Ensure you have `--twitch-disable-ads` in Streamlink Arguments.
 
 Note: This doesn't block all ads, but reduces them significantly.
 
+**Twitch Turbo subscribers:** Enable "Include Twitch OAuth for Turbo/subscriber benefits" in Preferences > Playback. This passes your Twitch OAuth token to streamlink for fully ad-free viewing. Requires being logged into Twitch in Preferences > Accounts.
+
+---
+
+## Twitch Turbo (Ad-Free Viewing)
+
+If you have a [Twitch Turbo](https://www.twitch.tv/turbo) subscription, you can pass your OAuth token to streamlink for completely ad-free viewing.
+
+### Setup
+
+1. Login to Twitch in **Preferences > Accounts**
+2. Go to **Preferences > Playback**
+3. Check **"Include Twitch OAuth for Turbo/subscriber benefits"**
+4. Launch any Twitch stream — it will now use your authenticated token
+
+### How It Works
+
+When enabled, the app appends `--twitch-api-header=Authorization=Bearer <token>` to the streamlink command for Twitch streams. This tells Twitch's servers that you're a Turbo subscriber, and they serve the stream without ads.
+
+### Troubleshooting
+
+If authentication fails, the app will show a dialog within a few seconds offering to **disable Turbo and retry** the stream. Common causes:
+
+- **Token expired** — Re-login to Twitch in Preferences > Accounts
+- **No Turbo subscription** — The token will be rejected if your account doesn't have Turbo
+- **Streamlink version** — Requires streamlink 5.0+ (uses `--twitch-api-header`)
+
 ---
 
 ## Advanced Configuration

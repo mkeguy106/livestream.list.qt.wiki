@@ -88,6 +88,7 @@ Launch streams in your preferred video player.
 - **Custom arguments** - Configure streamlink and player arguments
 - **Low latency** - `--twitch-low-latency`, `--kick-low-latency` for minimal delay
 - **Ad blocking** - `--twitch-disable-ads` option
+- **Twitch Turbo** - Pass your Twitch OAuth token to streamlink for ad-free viewing (Preferences > Playback)
 
 See [[Streamlink]] for detailed configuration.
 

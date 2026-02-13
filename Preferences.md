@@ -257,6 +257,12 @@ Arguments passed to Streamlink.
 
 See [[Streamlink]] for all options.
 
+### Twitch Turbo
+
+| Setting | Description |
+|---------|-------------|
+| **Include Twitch OAuth for Turbo/subscriber benefits** | Passes your Twitch OAuth token to streamlink via `--twitch-api-header=Authorization=Bearer <token>`. Enables ad-free viewing for Twitch Turbo subscribers. Requires Twitch login in Accounts tab. If authentication fails, a dialog offers to disable the setting and retry. |
+
 ### Player
 
 Video player for streams.
