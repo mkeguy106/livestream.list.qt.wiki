@@ -108,7 +108,7 @@ When enabled (Preferences > Chat), misspelled words are underlined in red as you
 
 ### What is auto-correct?
 
-Auto-correct automatically fixes obvious typos when you move past a misspelled word (type space + start the next word). Only high-confidence corrections are applied — for example, "teh" is corrected to "the" because it's unambiguous, but "helo" is left underlined because it could be "help" or "hell". Corrected words show a green underline for 3 seconds. You can toggle auto-correct independently from spellcheck in Preferences > Chat.
+Auto-correct automatically fixes obvious typos when you move past a misspelled word (type space + start the next word). Only high-confidence corrections are applied — for example, "teh" is corrected to "the" because it's unambiguous, but "helo" is left underlined because it could be "help" or "hello". Corrected words show a green underline for 3 seconds. You can toggle auto-correct in Preferences > Chat or the gear menu in the chat window (requires spellcheck to be enabled).
 
 ---
 

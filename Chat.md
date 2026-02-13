@@ -164,7 +164,7 @@ Real-time spellcheck underlines misspelled words as you type:
 - Only triggers for high-confidence corrections (unambiguous typos like "teh" → "the")
 - Ambiguous words (e.g., "helo" which could be "help" or "hell") are left underlined in red
 - Corrected words are highlighted with a green underline for 3 seconds
-- Toggle independently in Preferences > Chat (requires spellcheck to be enabled)
+- Toggle in Preferences > Chat or the gear menu (requires spellcheck to be enabled)
 
 ---
 
@@ -320,6 +320,7 @@ Configure chat in **Preferences > Chat**:
 | **Show badges** | Display user badges (all or moderator-only) |
 | **Show name colors** | Use platform username colors |
 | **Spellcheck** | Enable real-time spellcheck |
+| **Auto-Correct** | Automatically fix obvious typos (requires spellcheck) |
 | **Max messages** | Message buffer limit to reduce memory usage |
 | **Alternating row colors** | Even/odd row background colors |
 | **Mention highlight color** | Background color for @mention messages |

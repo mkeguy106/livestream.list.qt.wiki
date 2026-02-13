@@ -266,7 +266,7 @@ The delegate renders a small reply context block above the message showing the p
 
 ### Architecture
 
-- **Engine**: `SpellChecker` (`chat/spellcheck/checker.py`) — hunspell-based via the `spellchecker` library
+- **Engine**: `SpellChecker` (`chat/spellcheck/checker.py`) — hunspell-based via the `hunspell` Python package (system dictionary)
 - **UI**: `SpellCompleter` (`gui/chat/spell_completer.py`) — popup showing correction suggestions
 - **Autocorrect**: `get_confident_correction()` on `SpellChecker` — returns a fix only when confidence is high
 - **Custom dictionary**: Stored in the app's data directory, persists user-added words
@@ -284,12 +284,12 @@ The delegate renders a small reply context block above the message showing the p
 
 1. During `_run_check()`, each misspelled word is checked for "past" status (text after word starts with space + alpha char — meaning the user has moved on to the next word)
 2. For past words, `get_confident_correction()` is called
-3. **Confidence rule**: correct if only 1 candidate exists, OR top candidate frequency >= 5x the second candidate (e.g., "teh" → "the" at 277:1 ratio = yes, "helo" → "help"/"hell" at 1.9:1 = no)
+3. **Confidence rule**: correct if an apostrophe expansion matches (dont→don't), only 1 suggestion exists, or hunspell's top suggestion is within Damerau-Levenshtein distance 1 (covers transpositions like teh→the)
 4. Confident corrections are applied via `setText()` with `blockSignals(True)` to prevent infinite recursion
 5. Corrections are applied end-to-start to preserve earlier character positions
 6. Case is preserved: all-caps stays all-caps, title-case stays title-case
 7. Corrected words get a green straight underline for 3 seconds (via `_green_timer`)
-8. Settings: `autocorrect_enabled` in `BuiltinChatSettings`, togglable independently from spellcheck
+8. Settings: `autocorrect_enabled` in `BuiltinChatSettings`, togglable in Preferences > Chat and the gear menu
 
 ---
 
