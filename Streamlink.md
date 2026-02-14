@@ -93,6 +93,12 @@ Default mpv low-latency arguments are applied automatically when using Streamlin
 
 When enabled, a window displaying the streamlink/yt-dlp console output opens alongside each stream. Shows connection info, stream metadata, errors, and exit codes. Useful for debugging playback issues.
 
+Default: **Disabled**
+
+### Auto-close Console
+
+When enabled, the console window automatically closes when the streamlink/yt-dlp process exits (e.g., when you close the video player). Disable this if you want to review the output after the stream ends.
+
 Default: **Enabled**
 
 ### Player

@@ -268,6 +268,7 @@ See [[Streamlink]] for all options.
 | Setting | Description |
 |---------|-------------|
 | **Show streamlink console output** | Opens a window showing streamlink/yt-dlp output when launching a stream. Shows connection info, errors, and stream metadata. |
+| **Auto-close console when stream ends** | Automatically closes the console window when the streamlink/yt-dlp process exits. Default: enabled. |
 
 ### Player
 

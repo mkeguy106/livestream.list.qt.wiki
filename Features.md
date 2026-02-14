@@ -86,7 +86,7 @@ Launch streams in your preferred video player.
 - **Playback tracking** - Shows "Playing" indicator with stop button
 - **Player selection** - mpv (default), VLC, or custom player
 - **Custom arguments** - Configure streamlink and player arguments
-- **Console window** - View streamlink/yt-dlp output in real-time (Preferences > Playback)
+- **Console window** - View streamlink/yt-dlp output in real-time (Preferences > Playback), auto-closes when stream ends (configurable)
 - **Low latency** - `--twitch-low-latency`, `--kick-low-latency` for minimal delay
 - **Twitch Turbo** - Automatic browser auth-token extraction for ad-free viewing (enabled by default)
 
