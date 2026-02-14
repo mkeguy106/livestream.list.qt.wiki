@@ -78,15 +78,22 @@ Custom arguments passed to Streamlink. Common options:
 | Argument | Description |
 |----------|-------------|
 | `--twitch-low-latency` | Lower stream delay |
-| `--twitch-disable-ads` | Skip/mute Twitch ads |
+| `--kick-low-latency` | Lower delay for Kick streams |
+| `--loglevel debug` | Verbose output (useful with console window) |
 | `--player-passthrough hls` | Pass stream directly to player |
 
-**Recommended configuration:**
+**Default configuration:**
 ```
---twitch-low-latency --twitch-disable-ads --kick-low-latency
+--twitch-low-latency --kick-low-latency
 ```
 
 Default mpv low-latency arguments are applied automatically when using Streamlink.
+
+### Show Console Output
+
+When enabled, a window displaying the streamlink/yt-dlp console output opens alongside each stream. Shows connection info, stream metadata, errors, and exit codes. Useful for debugging playback issues.
+
+Default: **Enabled**
 
 ### Player
 
@@ -181,35 +188,37 @@ pip install -U yt-dlp
 
 ### Twitch ads still showing
 
-Ensure you have `--twitch-disable-ads` in Streamlink Arguments.
+Streamlink 7.6+ has **mandatory ad segment filtering** — the `--twitch-disable-ads` flag was removed. You may see "Will skip ad segments" in the console output; this is normal and cannot be disabled.
 
-Note: This doesn't block all ads, but reduces them significantly.
-
-**Twitch Turbo subscribers:** Enable "Include Twitch OAuth for Turbo/subscriber benefits" in Preferences > Playback. This passes your Twitch OAuth token to streamlink for fully ad-free viewing. Requires being logged into Twitch in Preferences > Accounts.
+**Twitch Turbo subscribers:** Turbo support is enabled by default. When you login to Twitch in Preferences > Accounts, the app automatically extracts your browser's `auth-token` cookie and passes it to streamlink for ad-free viewing.
 
 ---
 
 ## Twitch Turbo (Ad-Free Viewing)
 
-If you have a [Twitch Turbo](https://www.twitch.tv/turbo) subscription, you can pass your OAuth token to streamlink for completely ad-free viewing.
+If you have a [Twitch Turbo](https://www.twitch.tv/turbo) subscription, the app can pass your authentication to streamlink for ad-free viewing.
 
 ### Setup
 
-1. Login to Twitch in **Preferences > Accounts**
-2. Go to **Preferences > Playback**
-3. Check **"Include Twitch OAuth for Turbo/subscriber benefits"**
-4. Launch any Twitch stream — it will now use your authenticated token
+1. Login to Twitch in **Preferences > Accounts** (uses the same browser where you're logged into Twitch)
+2. The app automatically extracts the `auth-token` cookie from your browser
+3. Launch any Twitch stream — it will use your authenticated token
+
+The setting "Include Twitch OAuth for Turbo/subscriber benefits" is enabled by default in **Preferences > Playback**.
 
 ### How It Works
 
-When enabled, the app appends `--twitch-api-header=Authorization=Bearer <token>` to the streamlink command for Twitch streams. This tells Twitch's servers that you're a Turbo subscriber, and they serve the stream without ads.
+When you login to Twitch, the app reads the `auth-token` cookie from your browser's cookie database (Chrome, Firefox, Brave, etc.). On stream launch, it passes `--twitch-api-header Authorization=OAuth <token>` to streamlink, authenticating you with Twitch's API so the stream is served without ads.
+
+The token is stored securely in your system keyring (GNOME Keyring, KWallet).
 
 ### Troubleshooting
 
 If authentication fails, the app will show a dialog within a few seconds offering to **disable Turbo and retry** the stream. Common causes:
 
-- **Token expired** — Re-login to Twitch in Preferences > Accounts
+- **Token expired** — Re-login to Twitch in Preferences > Accounts (re-extracts the browser cookie)
 - **No Turbo subscription** — The token will be rejected if your account doesn't have Turbo
+- **Different browser** — The app tries all detected browsers; make sure you're logged into Twitch in at least one
 - **Streamlink version** — Requires streamlink 5.0+ (uses `--twitch-api-header`)
 
 ---

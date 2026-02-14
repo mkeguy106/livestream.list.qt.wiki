@@ -250,9 +250,9 @@ Examples:
 
 Arguments passed to Streamlink.
 
-**Recommended:**
+**Default:**
 ```
---twitch-low-latency --twitch-disable-ads
+--twitch-low-latency --kick-low-latency
 ```
 
 See [[Streamlink]] for all options.
@@ -261,7 +261,13 @@ See [[Streamlink]] for all options.
 
 | Setting | Description |
 |---------|-------------|
-| **Include Twitch OAuth for Turbo/subscriber benefits** | Passes your Twitch OAuth token to streamlink via `--twitch-api-header=Authorization=Bearer <token>`. Enables ad-free viewing for Twitch Turbo subscribers. Requires Twitch login in Accounts tab. If authentication fails, a dialog offers to disable the setting and retry. |
+| **Include Twitch OAuth for Turbo/subscriber benefits** | Passes your browser auth-token to streamlink via `--twitch-api-header`. Enables ad-free viewing for Twitch Turbo subscribers. The token is automatically extracted from your browser when you login to Twitch. Enabled by default. |
+
+### Console Output
+
+| Setting | Description |
+|---------|-------------|
+| **Show streamlink console output** | Opens a window showing streamlink/yt-dlp output when launching a stream. Shows connection info, errors, and stream metadata. |
 
 ### Player
 
