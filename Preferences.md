@@ -270,6 +270,13 @@ See [[Streamlink]] for all options.
 | **Show streamlink console output** | Opens a window showing streamlink/yt-dlp output when launching a stream. Shows connection info, errors, and stream metadata. |
 | **Auto-close console when stream ends** | Automatically closes the console window when the streamlink/yt-dlp process exits. Default: enabled. |
 
+### Recording
+
+| Setting | Description |
+|---------|-------------|
+| **Record streams to disk** | Save a copy of the stream while watching. Uses streamlink's `--record` flag. Only applies to streams launched via Streamlink (not yt-dlp). Default: disabled. |
+| **Save to** | Directory where recordings are saved. Files are named `ChannelName_YYYY-MM-DD_HH-MM-SS.ts`. The `.ts` (MPEG-TS) format handles interrupted recordings without corruption. |
+
 ### Player
 
 Video player for streams.

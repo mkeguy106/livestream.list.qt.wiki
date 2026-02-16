@@ -249,9 +249,19 @@ If you need to use a proxy:
 
 ### Recording Streams
 
-To record while watching:
+Enable recording in **Preferences > Playback > Recording**:
+
+1. Check **"Record streams to disk"**
+2. Select a save directory via **Browse...**
+3. Launch any stream — a `.ts` file is automatically saved to the directory
+
+Filenames are generated as `ChannelName_YYYY-MM-DD_HH-MM-SS.ts`. The `.ts` (MPEG-TS) format handles interrupted recordings gracefully — if you close the stream mid-recording, the file plays up to that point.
+
+Recording only applies to streams launched via Streamlink (not yt-dlp).
+
+To record manually via CLI instead:
 ```
---record /path/to/file.ts --record-and-play
+streamlink --record /path/to/file.ts <URL> best
 ```
 
 ---
