@@ -172,6 +172,10 @@ src/livestream_list/
 
 ## Code Style Guidelines
 
+### Crash Diagnostics
+
+`faulthandler` is enabled in `main.py` at startup — on segfaults, Python prints a traceback to stderr instead of silently crashing. Always-on, zero-cost unless a crash occurs.
+
 ### Threading
 
 - **Always pass `parent=self`** to AsyncWorker

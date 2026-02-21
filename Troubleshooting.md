@@ -186,6 +186,21 @@ If missing:
 
 ---
 
+## App Crashes (Segfault)
+
+The app enables Python's `faulthandler` at startup. If it crashes with a segfault (SIGSEGV), a Python traceback is printed to stderr.
+
+**To capture a crash log:**
+```bash
+livestream-list-qt 2> /tmp/crash.log
+# After the crash:
+cat /tmp/crash.log
+```
+
+Include the traceback when reporting crash issues.
+
+---
+
 ## App Won't Start
 
 ### Flatpak
