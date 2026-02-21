@@ -155,9 +155,28 @@ The original app used GTK4/Libadwaita. This Qt port was created to:
 
 Yes! PySide6/Qt6 has good Wayland support. The app works on both X11 and Wayland.
 
-### Can I run it on macOS/Windows?
+### Can I run it on macOS?
 
-The code should work, but it's developed and tested on Linux. Some features like system tray may behave differently. PRs welcome for cross-platform support!
+macOS is not officially supported, but the code may work with some adjustments. PRs welcome for macOS support!
+
+---
+
+## Windows
+
+### How do I install on Windows?
+
+Download the `Setup.exe` installer from the [GitHub Releases](https://github.com/mkeguy106/livestream.list.qt/releases/latest) page and run it. The installer handles everything including Python dependencies.
+
+### Do I need Streamlink and mpv on Windows?
+
+Yes. Streamlink and mpv are not bundled with the installer and must be installed separately. Make sure both are available in your system PATH so the app can find them.
+
+- [Streamlink installation](https://streamlink.github.io/install.html)
+- [mpv installation](https://mpv.io/installation/)
+
+### Spellcheck doesn't work on Windows
+
+The installer bundles en_US hunspell dictionaries by default, so spellcheck should work out of the box for English. If spellcheck is not working, verify that the dictionary files are present in the installation directory. Other languages are not currently supported on Windows.
 
 ---
 

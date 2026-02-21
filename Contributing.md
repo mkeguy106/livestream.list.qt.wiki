@@ -39,6 +39,43 @@ This installs:
 
 ---
 
+## Windows Development
+
+### Setup
+
+Install Python 3.10+ from [python.org](https://www.python.org/), then:
+
+```powershell
+python -m venv .venv
+.venv\Scripts\activate
+pip install -e ".[dev]"
+```
+
+### Platform Detection
+
+`core/platform.py` provides platform constants:
+
+- `IS_WINDOWS` - True on Windows
+- `IS_LINUX` - True on Linux
+- `IS_FLATPAK` - True when running inside Flatpak
+
+When adding platform-specific code, use these constants rather than checking `sys.platform` directly.
+
+### Building Windows Installer
+
+The PyInstaller spec is at `livestream-list-qt.spec` and the Inno Setup script is at `installer/livestream-list-qt.iss`.
+
+To test a Windows build locally:
+
+```powershell
+pip install pyinstaller
+pyinstaller livestream-list-qt.spec --noconfirm
+```
+
+This creates the frozen app in `dist/`. To build the installer, open `installer/livestream-list-qt.iss` in [Inno Setup](https://jrsoftware.org/isinfo.php) and compile.
+
+---
+
 ## Running the App
 
 ### Standard Launch

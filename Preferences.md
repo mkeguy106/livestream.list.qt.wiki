@@ -42,6 +42,8 @@ When enabled, only live channels appear in the list.
 | **Raid notifications** | Desktop notification when a channel you're chatting in gets raided |
 | **Test Notification** | Send a test notification to verify settings |
 
+**Note:** The `notify-send` notification backend is Linux-only and will not appear as an option on Windows. On Windows, notifications use the native Windows toast notification system.
+
 ### Show System Tray Icon
 
 Display icon in system tray. Required for "Run in background" feature.

@@ -1,6 +1,6 @@
 # Features
 
-Livestream List (Qt) is a comprehensive livestream monitoring application. This page details all available features.
+Livestream List (Qt) is a comprehensive livestream monitoring application for **Linux** and **Windows**. This page details all available features.
 
 ---
 
@@ -81,6 +81,7 @@ Start the app automatically when you log in.
 Launch streams in your preferred video player.
 
 - **Double-click to play** - Quick stream launch
+- **Windows note** - Streamlink and mpv must be installed separately and available in PATH
 - **Per-platform launch method** - Choose Streamlink or yt-dlp per platform (Preferences > Playback)
 - **Defaults** - YouTube uses yt-dlp, Twitch and Kick use Streamlink
 - **Playback tracking** - Shows "Playing" indicator with stop button
@@ -127,7 +128,7 @@ Native multi-channel chat with full feature support.
 - **Reply thread popup** - Click reply context to open full reply thread in a dedicated window
 - **Conversation view** - Click @mention to see the back-and-forth conversation
 - **Whispers/DMs** (Twitch) - Send and receive direct messages
-- **Spellcheck & Auto-Correct** - Real-time hunspell spellcheck with custom dictionary and automatic correction of obvious typos
+- **Spellcheck & Auto-Correct** - Real-time hunspell spellcheck with custom dictionary and automatic correction of obvious typos. On Windows, spellcheck is limited to en_US (dictionaries are bundled with the installer).
 - **Smooth scrolling** - Animated scroll on new messages with instant jump for manual scroll-to-bottom
 - **Scroll pause** - Busy channels pause scrolling when you scroll up (auto-resumes after 5 min)
 - **Recent chat history** (Twitch) - Load ~50 recent messages when joining a channel

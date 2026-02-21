@@ -45,6 +45,33 @@ flatpak install --user ~/Downloads/livestreamListQt-vNEW.flatpak
 
 ---
 
+## Windows
+
+### Download
+
+1. Go to the [Releases page](https://github.com/mkeguy106/livestream.list.qt/releases/latest)
+2. Download `livestream-list-qt-vX.Y.Z-Setup.exe`
+
+### Install
+
+Run the installer and follow the prompts. The installer bundles all Python dependencies and en_US spellcheck dictionaries.
+
+### External Dependencies
+
+Streamlink and mpv are **not** included in the installer. Install them separately and make sure they are in your system PATH:
+
+- [Streamlink](https://streamlink.github.io/install.html) - Required for launching Twitch and Kick streams
+- [mpv](https://mpv.io/installation/) - Default video player
+- [yt-dlp](https://github.com/yt-dlp/yt-dlp) - Required for YouTube stream detection and playback
+
+### Uninstall
+
+Use **Settings > Apps > Installed apps** (Windows 11) or **Control Panel > Programs and Features** (Windows 10) to uninstall. To remove configuration data, delete:
+
+- `%APPDATA%\livestream-list-qt\`
+
+---
+
 ## From Source
 
 For developers or users who prefer native installation.
