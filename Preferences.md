@@ -147,7 +147,7 @@ YouTube uses browser cookies instead of OAuth.
 | **Show emotes** | Inline emote display |
 | **Animate emotes** | GIF/WEBP animation |
 | **User card on hover** | Show user card when hovering usernames (default: enabled) |
-| **Spellcheck** | Real-time hunspell spellcheck with custom dictionary |
+| **Spellcheck** | Real-time spellcheck with custom dictionary (hunspell on Linux, pyspellchecker on Windows) |
 | **Auto-correct** | Automatically fix obvious typos (requires spellcheck enabled). Also togglable from the gear menu. |
 | **Max messages** | Buffer limit (reduces memory) |
 | **Alternating row colors** | Even/odd row backgrounds (customizable) |

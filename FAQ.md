@@ -176,7 +176,7 @@ Yes. Streamlink and mpv are not bundled with the installer and must be installed
 
 ### Spellcheck doesn't work on Windows
 
-The installer bundles en_US hunspell dictionaries by default, so spellcheck should work out of the box for English. If spellcheck is not working, verify that the dictionary files are present in the installation directory. Other languages are not currently supported on Windows.
+On Windows, spellcheck uses pyspellchecker (a pure Python engine with a bundled English frequency dictionary). It should work out of the box with no additional setup. If spellcheck is not working, check that it's enabled in Preferences > Chat. Note: pyspellchecker only supports English; on Linux, hunspell supports additional languages via system dictionaries.
 
 ---
 

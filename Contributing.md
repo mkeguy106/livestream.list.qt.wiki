@@ -165,7 +165,7 @@ src/livestream_list/
 │   ├── connections/
 │   ├── emotes/
 │   └── spellcheck/
-│       ├── checker.py       # Hunspell-based spell engine
+│       ├── checker.py       # Spell engine (hunspell/pyspellchecker)
 │       └── dictionary.py    # Custom dictionary management
 ├── core/                    # Core logic
 │   ├── models.py
