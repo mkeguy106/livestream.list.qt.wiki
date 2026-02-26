@@ -97,9 +97,17 @@ Requires OAuth 2.1 + PKCE authentication.
 
 ### YouTubeChatConnection
 
-Uses polling for reading, internal API for sending.
+**Reading:** pytchat library polls for messages via `run_in_executor` to avoid blocking the event loop.
 
-Requires browser cookies for any functionality. Detects expired cookies by checking the `LOGGED_IN` flag in the live_chat HTML response. When cookies were imported via "Import from Browser", the app automatically re-extracts fresh cookies from the same browser (`CookieRefreshWorker` in manager.py). This is a one-shot attempt per session — if the browser also has expired cookies, the standard error banner is shown.
+**Sending:** InnerTube API (`/youtubei/v1/live_chat/send_message`) with SAPISIDHASH authentication. Required cookies: SID, HSID, SSID, APISID, SAPISID. The send params (`sendLiveChatMessageEndpoint.params`) are extracted from the `live_chat` page HTML on connection.
+
+**Key implementation details:**
+- HTTP session must use `aiohttp.DummyCookieJar()` — the default cookie jar processes YouTube's `Set-Cookie` responses and overwrites the manual auth cookies, causing intermittent send failures
+- Response parsing: `addChatItemAction` in response = message delivered. No `addChatItemAction` = silently dropped (rate limit/spam filter). `dimChatItemAction` or `errorMessage` = explicit rejection (slow mode, automod, etc.)
+- Session is persistent across sends to maintain consistent identity
+- SAPISIDHASH = `"SAPISIDHASH {timestamp}_{sha1(timestamp + SAPISID + origin)}"`
+
+**Cookie management:** Requires browser cookies for any functionality. Detects expired cookies by checking the `LOGGED_IN` flag in the live_chat HTML response. When cookies were imported via "Import from Browser", the app automatically re-extracts fresh cookies from the same browser (`CookieRefreshWorker` in manager.py). This is a one-shot attempt per session — if the browser also has expired cookies, the standard error banner is shown.
 
 ---
 
