@@ -193,6 +193,7 @@ src/livestream_list/
 │   └── chat/
 │       ├── chat_window.py
 │       ├── chat_widget.py
+│       ├── youtube_web_chat.py   # YouTube embedded QWebEngineView chat
 │       ├── message_delegate.py
 │       ├── message_model.py
 │       ├── emote_completer.py

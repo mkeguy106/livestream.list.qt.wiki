@@ -11,7 +11,7 @@ Monitor channels from three major streaming platforms:
 | Platform | Live Detection | Chat | Notes |
 |----------|---------------|------|-------|
 | **Twitch** | Helix API + GraphQL | Full support | OAuth login available |
-| **YouTube** | yt-dlp | Read + limited send | Requires cookies for chat |
+| **YouTube** | yt-dlp | Embedded web chat | Sign in via Google in-app |
 | **Kick** | REST API | Full support | OAuth 2.1 + PKCE |
 
 ### URL Auto-Detection
@@ -168,7 +168,7 @@ Native multi-channel chat with full feature support.
 ### Authentication
 - **Twitch OAuth** - Login to send messages
 - **Kick OAuth 2.1 + PKCE** - Secure login for Kick chat
-- **YouTube cookies** - Import from browser for YouTube chat with automatic cookie refresh on expiry
+- **YouTube Google sign-in** - Sign in to Google directly in-app; persistent session across restarts
 
 See [[Chat]] for full documentation.
 

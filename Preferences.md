@@ -116,14 +116,13 @@ Your Kick login is used for:
 
 ### YouTube
 
-YouTube uses browser cookies instead of OAuth.
+YouTube uses an embedded browser for authentication — sign in to your Google account directly inside the app.
 
-- **Import from Browser** - Import cookies from installed browser (remembers which browser for auto-refresh)
-- **Save Cookies** - Manual cookie entry (see [YouTube Cookies Setup](https://github.com/mkeguy106/livestream.list.qt/blob/main/docs/youtube-cookies.md))
-- **Clear** - Remove saved cookies
-- **Automatically refresh cookies when expired** - When enabled (default) and cookies were imported from a browser, the app will silently re-extract cookies from the same browser when expiry is detected. Visible only when cookies were imported via "Import from Browser".
+- **Sign in** - Opens a Google sign-in window inside the app. Your session is stored in a persistent browser profile and survives app restarts.
+- **Import Subscriptions** - Import YouTube subscriptions as channels (requires sign-in)
+- **Logout** - Clear all YouTube cookies from the persistent profile
 
-**Note:** Flatpak users cannot use "Import from Browser" due to sandbox restrictions. Use manual cookie entry instead.
+YouTube chat is displayed using an embedded web view (QWebEngineView) that shares the same persistent profile, so once you sign in, chat works automatically in all YouTube channels.
 
 ---
 

@@ -8,7 +8,7 @@
 
 Livestream List supports three platforms:
 - **Twitch** - Full support (API, chat, emotes)
-- **YouTube** - Live detection via yt-dlp, chat with cookies
+- **YouTube** - Live detection via yt-dlp, embedded web chat
 - **Kick** - Full support (API, chat with OAuth)
 
 ### Why is it called "Livestream List"?
@@ -23,19 +23,17 @@ Yes! The source code is available under GPL-2.0 at [GitHub](https://github.com/m
 
 ## YouTube
 
-### Why can't I send YouTube chat messages?
+### How do I sign in to YouTube?
 
-YouTube chat requires browser cookies to authenticate. See [YouTube Cookies Setup](https://github.com/mkeguy106/livestream.list.qt/blob/main/docs/youtube-cookies.md).
+Go to **Preferences > Accounts > YouTube** and click **Sign in**. A Google sign-in window opens directly inside the app. Once signed in, your session persists across app restarts — no need to sign in again.
 
-Even with cookies, subscriber-only chats won't work. See [[Known-Issues#youtube-subscriber-only-chat-restrictions]].
+### How does YouTube chat work?
 
-### My YouTube cookies expired. Do I need to re-import them?
+YouTube chat uses an embedded web view (QWebEngineView) that loads YouTube's native popout chat page. Since it shares the same persistent browser profile as your sign-in, chat works automatically once you're logged in. This provides the full YouTube chat experience including emotes, Super Chats, and membership features.
 
-Not if you originally imported them via **Import from Browser** in Preferences > Accounts. The app will automatically re-extract fresh cookies from the same browser when it detects expiry. You'll see a "YouTube cookies refreshed automatically" message in the status bar. If the auto-refresh fails (e.g., you're no longer logged into YouTube in that browser), you'll see the standard error banner and need to re-import manually.
+### Do I need to re-sign in after restarting the app?
 
-### Why do I need cookies for YouTube?
-
-YouTube doesn't provide a public API for chat like Twitch does. The app uses your browser cookies to authenticate with YouTube's internal API. This is the only way to send messages without embedding a full browser.
+No. Your Google session is stored in a persistent browser profile on disk and survives app restarts. You only need to sign in once.
 
 ### Why is YouTube channel detection slower?
 
@@ -84,7 +82,7 @@ Emotes are enabled by default. Configure which providers to use in Preferences >
 You need to authenticate first:
 - **Twitch:** Login in Preferences > Accounts
 - **Kick:** Login in Preferences > Accounts
-- **YouTube:** Import cookies (see above)
+- **YouTube:** Sign in via Preferences > Accounts
 
 ### Can I use the chat without watching?
 

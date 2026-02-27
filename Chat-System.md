@@ -95,19 +95,22 @@ Requires OAuth 2.1 + PKCE authentication.
 
 **Important:** Kick echoes sent messages via WebSocket. Don't implement local echo like Twitch needs.
 
-### YouTubeChatConnection
+### YouTube Embedded Chat (QWebEngineView)
 
-**Reading:** pytchat library polls for messages via `run_in_executor` to avoid blocking the event loop.
+YouTube chat uses an embedded QWebEngineView (`gui/chat/youtube_web_chat.py`) that loads YouTube's native popout chat URL. All reading, sending, and rendering are handled by YouTube's web UI.
 
-**Sending:** InnerTube API (`/youtubei/v1/live_chat/send_message`) with SAPISIDHASH authentication. Required cookies: SID, HSID, SSID, APISID, SAPISID. The send params (`sendLiveChatMessageEndpoint.params`) are extracted from the `live_chat` page HTML on connection.
+**Architecture:**
+- Shared persistent `QWebEngineProfile` ("youtube_chat") stores cookies to disk automatically
+- `_tracked_cookies` dict is maintained by `cookieAdded`/`cookieRemoved` signal listeners for instant login status checks
+- `YouTubeWebChatWidget` embeds the QWebEngineView with title and socials banners above it (matching native ChatWidget banners)
+- Ctrl+scroll zoom is handled via an event filter on `focusProxy()` (installed after `loadFinished`) because Chromium's built-in zoom-out is broken
 
-**Key implementation details:**
-- HTTP session must use `aiohttp.DummyCookieJar()` — the default cookie jar processes YouTube's `Set-Cookie` responses and overwrites the manual auth cookies, causing intermittent send failures
-- Response parsing: `addChatItemAction` in response = message delivered. No `addChatItemAction` = silently dropped (rate limit/spam filter). `dimChatItemAction` or `errorMessage` = explicit rejection (slow mode, automod, etc.)
-- Session is persistent across sends to maintain consistent identity
-- SAPISIDHASH = `"SAPISIDHASH {timestamp}_{sha1(timestamp + SAPISID + origin)}"`
+**Authentication:** Users sign into Google directly inside the app via `_YouTubeLoginWindow` — a persistent top-level QWidget (never destroyed) that opens the Google login page in the shared profile. The persistent profile means users stay logged in across app restarts.
 
-**Cookie management:** Requires browser cookies for any functionality. Detects expired cookies by checking the `LOGGED_IN` flag in the live_chat HTML response. When cookies were imported via "Import from Browser", the app automatically re-extracts fresh cookies from the same browser (`CookieRefreshWorker` in manager.py). This is a one-shot attempt per session — if the browser also has expired cookies, the standard error banner is shown.
+**Wayland considerations:**
+- The login window is never destroyed because destroying a QWebEngineView on Wayland corrupts the focus state (QTBUG-73321)
+- The login window sets `ApplicationModal` to receive input while Preferences (also modal) is open
+- Transient parent must be set via `windowHandle().setTransientParent()` BEFORE `show()` for correct stacking
 
 ---
 
