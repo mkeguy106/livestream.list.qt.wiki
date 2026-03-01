@@ -13,7 +13,7 @@ Monitor channels from four streaming platforms:
 | **Twitch** | Helix API + GraphQL | Full support | OAuth login available |
 | **YouTube** | yt-dlp | Embedded web chat | Sign in via Google in-app |
 | **Kick** | REST API | Full support | OAuth 2.1 + PKCE |
-| **Chaturbate** | REST API (bulk + individual) | Embedded web chat + native WebSocket | Sign in via embedded browser |
+| **Chaturbate** | REST API (bulk + individual) | Embedded web chat + native WebSocket | Sign in via embedded browser; all 4 tabs (Chat, PM, Users, Settings) |
 
 ### URL Auto-Detection
 

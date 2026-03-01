@@ -141,13 +141,14 @@ Chaturbate chat uses an embedded QWebEngineView (`gui/chat/chaturbate_web_chat.p
 - `_tracked_cookies` dict maintained by `cookieAdded` signal listener. The `cookieRemoved` handler is intentionally a no-op — QWebEngine fires remove+add when rotating cookies, and removing from `_tracked_cookies` would cause the bulk API to lose the `sessionid` cookie between refresh cycles
 - DOM isolation via `_ISOLATE_CHAT_JS`: finds `#ChatTabContainer`, marks ancestors with `data-llqt-path`, hides everything else, makes chat fill the viewport
 - `MutationObserver` on `document.body` tags dynamically added elements with `data-llqt-popup` to prevent hiding
-- Pre-isolation cover div (`#llqt-cover`) prevents flash of unstyled content
+- Native Qt overlay label covers the web view during loading to prevent flash of the full Chaturbate page
+- Overlay is removed once DOM isolation succeeds (or after 30s safety timeout)
 - Age gate dismissal runs before isolation attempt
 - Isolation retries up to 5 times with 2s delays
 
 **Keyboard input fix:** Chaturbate's JS has global `keydown`/`keypress` handlers on both `document` and `window` that intercept keyboard events and call `preventDefault()`. This blocks typing in the `contenteditable` chat input. The fix installs capture-phase `stopImmediatePropagation()` listeners on both `document` AND `window` for `keydown`, `keypress`, `keyup`, `beforeinput`, and `textInput` events. The Enter key is exempted so Chaturbate's send handler still works.
 
-**Settings tab hidden:** The settings tab (`#settings-tab-default`) is hidden via CSS because its React components need full page context to render and show blank in the isolated DOM.
+**Settings tab:** All four native tabs (CHAT, PM, USERS, SETTINGS) are available. The settings tab button is included in the `tabIds` array and has a click handler that uses multi-strategy matching (last child of `.window`, `#SettingsTab`, or class containing "settings") to find and display the settings content panel.
 
 **Authentication:** Users sign in via `_ChaturbateLoginWindow` (persistent top-level QWidget, same pattern as YouTube). Navigates to `https://chaturbate.com/auth/login/`, detects login completion when URL navigates to main page.
 
