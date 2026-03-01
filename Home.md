@@ -1,6 +1,6 @@
 # Livestream List (Qt)
 
-A PySide6/Qt6 application for monitoring livestreams on Twitch, YouTube, and Kick.
+A PySide6/Qt6 application for monitoring livestreams on Twitch, YouTube, Kick, and Chaturbate.
 
 **[Download Latest Release](https://github.com/mkeguy106/livestream.list.qt/releases/latest)**
 

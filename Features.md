@@ -6,13 +6,14 @@ Livestream List (Qt) is a comprehensive livestream monitoring application for **
 
 ## Multi-Platform Support
 
-Monitor channels from three major streaming platforms:
+Monitor channels from four streaming platforms:
 
 | Platform | Live Detection | Chat | Notes |
 |----------|---------------|------|-------|
 | **Twitch** | Helix API + GraphQL | Full support | OAuth login available |
 | **YouTube** | yt-dlp | Embedded web chat | Sign in via Google in-app |
 | **Kick** | REST API | Full support | OAuth 2.1 + PKCE |
+| **Chaturbate** | REST API (bulk + individual) | Embedded web chat + native WebSocket | Sign in via embedded browser |
 
 ### URL Auto-Detection
 
@@ -21,6 +22,7 @@ Paste any URL and the platform is automatically detected:
 - `https://www.youtube.com/@channelname`
 - `https://www.youtube.com/channel/UCxxxxxxxxx`
 - `https://kick.com/channelname`
+- `https://chaturbate.com/username`
 
 ### Clipboard Auto-Paste
 
@@ -38,7 +40,7 @@ Get notified when your favorite streamers go live.
 - **Custom sound** - Choose a custom notification sound (WAV/OGG/MP3/FLAC), disabled by default
 - **Urgency levels** - Low, normal, or critical notification priority
 - **Configurable timeout** - Auto-dismiss after a set duration
-- **Per-platform filter** - Enable/disable notifications per platform (Twitch, YouTube, Kick)
+- **Per-platform filter** - Enable/disable notifications per platform (Twitch, YouTube, Kick, Chaturbate)
 - **Quiet hours** - Schedule a time range where notifications are silenced (e.g., 22:00 to 08:00)
 - **Raid notifications** - Desktop notification when a Twitch channel you're chatting in gets raided
 
@@ -83,7 +85,7 @@ Launch streams in your preferred video player.
 - **Double-click to play** - Quick stream launch
 - **Windows note** - Streamlink and mpv must be installed separately and available in PATH
 - **Per-platform launch method** - Choose Streamlink or yt-dlp per platform (Preferences > Playback)
-- **Defaults** - YouTube uses yt-dlp, Twitch and Kick use Streamlink
+- **Defaults** - YouTube uses yt-dlp, Twitch and Kick use Streamlink, Chaturbate uses yt-dlp
 - **Playback tracking** - Shows "Playing" indicator with stop button
 - **Player selection** - mpv (default), VLC, or custom player
 - **Custom arguments** - Configure streamlink and player arguments
@@ -169,6 +171,7 @@ Native multi-channel chat with full feature support.
 - **Twitch OAuth** - Login to send messages
 - **Kick OAuth 2.1 + PKCE** - Secure login for Kick chat
 - **YouTube Google sign-in** - Sign in to Google directly in-app; persistent session across restarts
+- **Chaturbate sign-in** - Sign in via embedded browser; session cookies persist across restarts
 
 See [[Chat]] for full documentation.
 
@@ -185,13 +188,19 @@ Alternative to built-in chat - open in your browser.
 
 ---
 
-## Import Twitch Follows
+## Import Follows
 
-Import your followed channels from Twitch.
+Import your followed channels from Twitch or Chaturbate.
 
+**Twitch:**
 1. Login to Twitch in Preferences > Accounts
 2. Click "Import Follows"
 3. All followed channels are added automatically
+
+**Chaturbate:**
+1. Sign in to Chaturbate in Preferences > Accounts
+2. Click "Import Follows"
+3. Followed channels are imported from your account
 
 ---
 
@@ -219,6 +228,7 @@ Filter channel list by platform:
 - Twitch only
 - YouTube only
 - Kick only
+- Chaturbate only
 
 ### Name Filter
 Search channels by name:
@@ -318,6 +328,7 @@ Color-code channel names by platform.
 - **Twitch** - Purple
 - **Kick** - Green
 - **YouTube** - Red
+- **Chaturbate** - Orange
 
 Enable/disable in Preferences > General.
 

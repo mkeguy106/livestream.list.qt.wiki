@@ -242,7 +242,7 @@ monitor.reset_all_sessions()
 | `gui/chat/mention_completer.py` | @mention autocomplete |
 | `chat/spellcheck/checker.py` | Spellcheck engine + autocorrect confidence logic |
 | `gui/chat/message_model.py` | Chat message list model with deferred trim |
-| `api/*.py` | Platform API clients |
+| `api/*.py` | Platform API clients (Twitch, YouTube, Kick, Chaturbate) |
 
 ---
 

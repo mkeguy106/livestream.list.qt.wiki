@@ -23,6 +23,7 @@ Color channel names by platform:
 - **Twitch** - Purple
 - **Kick** - Green
 - **YouTube** - Red
+- **Chaturbate** - Orange
 
 ### Hide Offline Channels
 
@@ -37,7 +38,7 @@ When enabled, only live channels appear in the list.
 | **Custom sound** | Path to a custom sound file (WAV/OGG/MP3/FLAC). Empty = system default |
 | **Urgency** | Notification priority: Low, Normal (default), Critical |
 | **Timeout** | Auto-dismiss after N seconds (0 = system default) |
-| **Platform filter** | Enable notifications per platform (Twitch, YouTube, Kick) |
+| **Platform filter** | Enable notifications per platform (Twitch, YouTube, Kick, Chaturbate) |
 | **Quiet hours** | Enable + start/end times (e.g., 22:00 to 08:00) to silence notifications |
 | **Raid notifications** | Desktop notification when a channel you're chatting in gets raided |
 | **Test Notification** | Send a test notification to verify settings |
@@ -114,6 +115,16 @@ Your Twitch login is used for:
 Your Kick login is used for:
 - Sending messages in Kick chat (built-in chat)
 
+### Chaturbate
+
+Chaturbate uses an embedded browser for authentication — sign in to your Chaturbate account directly inside the app.
+
+- **Sign in** - Opens a Chaturbate sign-in window inside the app. Your session is stored in a persistent browser profile and survives app restarts.
+- **Import Follows** - Import followed channels (requires sign-in)
+- **Logout** - Clear all Chaturbate cookies from the persistent profile
+
+Chaturbate chat is displayed using an embedded web view (QWebEngineView) that shares the same persistent profile, so once you sign in, chat works automatically.
+
 ### YouTube
 
 YouTube uses an embedded browser for authentication — sign in to your Google account directly inside the app.
@@ -173,7 +184,7 @@ Users blocked via right-click in chat. Shows display names and platform.
 - **Remove Selected** - Unblock selected users
 - **Clear All** - Unblock everyone
 - **Search filter** - Filter by name
-- **Platform filter** - Filter by All / Twitch / YouTube / Kick
+- **Platform filter** - Filter by All / Twitch / YouTube / Kick / Chaturbate
 
 ### User Nicknames
 
@@ -183,7 +194,7 @@ Custom display names set via right-click in chat. Platform-specific.
 - **Edit** - Edit the selected nickname
 - **Remove Selected** - Remove selected nicknames
 - **Search filter** - Filter by name or nickname
-- **Platform filter** - Filter by All / Twitch / YouTube / Kick
+- **Platform filter** - Filter by All / Twitch / YouTube / Kick / Chaturbate
 
 ### User Notes
 
@@ -193,7 +204,7 @@ Private notes attached to users via right-click in chat. Shows notebook icon in 
 - **Edit** - Edit the selected note
 - **Remove Selected** - Remove selected notes
 - **Search filter** - Filter by name or note text
-- **Platform filter** - Filter by All / Twitch / YouTube / Kick
+- **Platform filter** - Filter by All / Twitch / YouTube / Kick / Chaturbate
 
 ### Chat Logging
 
@@ -236,6 +247,7 @@ Each platform can use either **Streamlink** or **yt-dlp** to launch streams:
 | Twitch | Streamlink |
 | YouTube | yt-dlp |
 | Kick | Streamlink |
+| Chaturbate | yt-dlp |
 
 ### Streamlink Path
 

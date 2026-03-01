@@ -30,6 +30,10 @@ The easiest way to add a channel is by pasting its URL.
 - `https://kick.com/channelname`
 - `kick.com/channelname`
 
+**Chaturbate:**
+- `https://chaturbate.com/username`
+- `chaturbate.com/username`
+
 ---
 
 ## Clipboard Auto-Paste
@@ -51,7 +55,7 @@ You can also add channels by name:
 
 1. Open Add Channel dialog
 2. Type the channel name (without URL)
-3. Select the platform from the dropdown (Twitch, YouTube, Kick)
+3. Select the platform from the dropdown (Twitch, YouTube, Kick, Chaturbate)
 4. Click **Add**
 
 **Note:** For YouTube, channel names (handles) start with `@`. You can enter either:
@@ -60,23 +64,23 @@ You can also add channels by name:
 
 ---
 
-## Import Twitch Follows
+## Import Follows
 
-Import all channels you follow on Twitch with one click.
+Import channels you follow from Twitch or Chaturbate.
 
-### Setup
+### Twitch
 
-1. Open **Preferences** (**Ctrl+,**)
-2. Go to **Accounts** tab
-3. In the Twitch section, click **Login**
-4. Authorize the app in your browser
-5. Return to the app
+1. Open **Preferences** (**Ctrl+,**) > **Accounts** tab
+2. In the Twitch section, click **Login**
+3. Authorize the app in your browser
+4. Click **Import Follows** — all followed channels are added
 
-### Import
+### Chaturbate
 
-1. In Preferences > Accounts > Twitch
-2. Click **Import Follows**
-3. All followed channels are added to your list
+1. Open **Preferences** (**Ctrl+,**) > **Accounts** tab
+2. In the Chaturbate section, click **Sign in**
+3. Log in to Chaturbate in the embedded browser
+4. Click **Import Follows** — followed channels are imported
 
 Channels you already have are skipped (no duplicates).
 
@@ -104,7 +108,7 @@ To add multiple channels quickly:
 3. Click **Add**
 4. Repeat
 
-Or use **Import Twitch Follows** if your channels are on Twitch.
+Or use **Import Follows** if your channels are on Twitch or Chaturbate.
 
 ---
 

@@ -52,6 +52,7 @@ Each platform can be configured to launch streams with either **Streamlink** or 
 | Twitch | Streamlink |
 | YouTube | yt-dlp |
 | Kick | Streamlink |
+| Chaturbate | yt-dlp |
 
 Configure per-platform launch methods in **Preferences > Playback**.
 

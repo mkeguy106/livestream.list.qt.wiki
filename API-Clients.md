@@ -13,6 +13,7 @@ Each platform has different API availability:
 | Twitch | Helix + GraphQL | IRC WebSocket | IRC WebSocket + Helix API | Helix API |
 | YouTube | yt-dlp | Polling | Internal API | No |
 | Kick | REST API | Pusher WebSocket | Public API | No |
+| Chaturbate | REST API (bulk + individual) | WebSocket + QWebEngine | QWebEngine (session cookies) | Web scraping (session cookies) |
 
 ---
 
@@ -165,6 +166,53 @@ SCOPES = ["chat:write", "user:read"]
 
 ---
 
+## Chaturbate
+
+### REST API
+
+Chaturbate provides two main endpoints:
+
+**Individual channel status (public, no auth):**
+```
+GET https://chaturbate.com/api/chatvideocontext/{username}/
+```
+
+Returns `room_status`, `num_viewers`, `room_title`, HLS stream URL, and WebSocket chat credentials (`wschat_host`, `chat_username`, `chat_password`).
+
+**Bulk followed channels (requires session cookies):**
+```
+GET https://chaturbate.com/api/ts/roomlist/room-list/?follow=true&limit=90&offset=0
+```
+
+Returns all online followed rooms in a paginated response. Requires `sessionid` cookie from QWebEngine login. This is the primary monitoring method — typically 1-2 requests for all followed channels.
+
+### Authentication
+
+No OAuth. Django session/cookie-based. Session cookies are obtained via QWebEngine login in Preferences > Accounts. The shared `QWebEngineProfile` ("chaturbate_chat") persists cookies to disk.
+
+**Cookie management pitfall:** QWebEngine fires `cookieRemoved` then `cookieAdded` when rotating cookies. The `_on_cookie_removed` handler must NOT remove from `_tracked_cookies` to prevent the API client from losing the `sessionid` cookie between refresh cycles.
+
+### Chat: WebSocket
+
+Native chat uses WebSocket protocol:
+- Connection: `wss://{wschat_host}/{3_random_digits}/{8_random_alphanum}/websocket`
+- Credentials obtained from `/api/chatvideocontext/` response
+- Events: `room_message`, `receive_tip`, `room_count`, `kick`
+
+### Chat: Embedded QWebEngineView
+
+The primary chat mode embeds the Chaturbate room page in a QWebEngineView and injects CSS/JS to isolate just the chat panel (`#ChatTabContainer`). The DOM isolation uses `data-llqt-*` attributes and hides everything outside the chat hierarchy.
+
+### Follow Import
+
+Followed channels are imported by scraping `https://chaturbate.com/followed-cams/` with session cookies via aiohttp, parsing the HTML to extract usernames.
+
+### Playback
+
+Chaturbate URLs work with yt-dlp out of the box. Default launch method is yt-dlp.
+
+---
+
 ## Base Client
 
 All API clients inherit from `BaseAPIClient` (`api/base.py`):
@@ -241,14 +289,17 @@ except aiohttp.ClientError as e:
 
 ## Adding a New Platform
 
-To add support for a new streaming platform:
+To add support for a new streaming platform (see `api/chaturbate.py` for a recent example):
 
 1. Create client in `api/newplatform.py`
 2. Inherit from `BaseAPIClient`
 3. Implement `get_channel_info()` and `get_livestream()`
 4. Add to `StreamPlatform` enum in `core/models.py`
 5. Register in `StreamMonitor._clients`
-6. (Optional) Add chat connection in `chat/connections/`
+6. Add platform color/icon in `gui/stream_list/stream_delegate.py` and `gui/theme.py`
+7. Add to platform filter in `gui/main_window.py` and `gui/dialogs/add_channel.py`
+8. (Optional) Add chat connection in `chat/connections/`
+9. (Optional) Add QWebEngine chat widget in `gui/chat/`
 
 ---
 

@@ -22,6 +22,8 @@ ChatManager (QObject)
     │   └── TwitchChatConnection
     ├── ChatConnectionWorker (QThread)
     │   └── KickChatConnection
+    ├── ChatConnectionWorker (QThread)
+    │   └── ChaturbateChatConnection
     └── EmoteLoader
         └── EmoteCache
 ```
@@ -111,6 +113,45 @@ YouTube chat uses an embedded QWebEngineView (`gui/chat/youtube_web_chat.py`) th
 - The login window is never destroyed because destroying a QWebEngineView on Wayland corrupts the focus state (QTBUG-73321)
 - The login window sets `ApplicationModal` to receive input while Preferences (also modal) is open
 - Transient parent must be set via `windowHandle().setTransientParent()` BEFORE `show()` for correct stacking
+
+### ChaturbateChatConnection (`chat/connections/chaturbate.py`)
+
+Native WebSocket chat connection for Chaturbate.
+
+**Connection:**
+1. Fetch `/api/chatvideocontext/{channel_id}/` to get `wschat_host`, `chat_username`, `chat_password`
+2. Connect to `wss://{wschat_host}/{random_3}/{random_8}/websocket`
+3. Authenticate with provided credentials
+4. Join room and enter message receive loop
+
+**Message Types:**
+- `room_message` — Regular chat messages (user, text, color, font, gender)
+- `receive_tip` — Tip events (amount + message)
+- `room_count` — Viewer count updates
+- `kick` — User kicked from room
+
+**Message Parsing:** Triple JSON decode: the raw websocket data needs multiple layers of JSON parsing.
+
+### Chaturbate Embedded Chat (QWebEngineView)
+
+Chaturbate chat uses an embedded QWebEngineView (`gui/chat/chaturbate_web_chat.py`) that loads the full room page and injects CSS/JS to isolate just the chat panel.
+
+**Architecture:**
+- Shared persistent `QWebEngineProfile` ("chaturbate_chat") stores cookies to disk (separate from YouTube's profile)
+- `_tracked_cookies` dict maintained by `cookieAdded` signal listener. The `cookieRemoved` handler is intentionally a no-op — QWebEngine fires remove+add when rotating cookies, and removing from `_tracked_cookies` would cause the bulk API to lose the `sessionid` cookie between refresh cycles
+- DOM isolation via `_ISOLATE_CHAT_JS`: finds `#ChatTabContainer`, marks ancestors with `data-llqt-path`, hides everything else, makes chat fill the viewport
+- `MutationObserver` on `document.body` tags dynamically added elements with `data-llqt-popup` to prevent hiding
+- Pre-isolation cover div (`#llqt-cover`) prevents flash of unstyled content
+- Age gate dismissal runs before isolation attempt
+- Isolation retries up to 5 times with 2s delays
+
+**Keyboard input fix:** Chaturbate's JS has global `keydown`/`keypress` handlers on both `document` and `window` that intercept keyboard events and call `preventDefault()`. This blocks typing in the `contenteditable` chat input. The fix installs capture-phase `stopImmediatePropagation()` listeners on both `document` AND `window` for `keydown`, `keypress`, `keyup`, `beforeinput`, and `textInput` events. The Enter key is exempted so Chaturbate's send handler still works.
+
+**Settings tab hidden:** The settings tab (`#settings-tab-default`) is hidden via CSS because its React components need full page context to render and show blank in the isolated DOM.
+
+**Authentication:** Users sign in via `_ChaturbateLoginWindow` (persistent top-level QWidget, same pattern as YouTube). Navigates to `https://chaturbate.com/auth/login/`, detects login completion when URL navigates to main page.
+
+**Cookie management:** Cookies from QWebEngine are used both for embedded chat and for the bulk API client (`api/chaturbate.py`). `get_chaturbate_cookie_string()` merges cookies from the SQLite database and the in-memory `_tracked_cookies` dict.
 
 ---
 
@@ -481,6 +522,10 @@ Secure flow:
 6. Store token (with refresh token) in settings
 
 **Auto-refresh:** When token expires (401 response), automatically refresh using refresh token.
+
+### Chaturbate Session Cookies
+
+No OAuth — uses Django session cookies via QWebEngine embedded browser. Users sign in at `https://chaturbate.com/auth/login/` inside the app. The `sessionid` cookie enables bulk API access and follow import. Cookies persist across app restarts via the shared `QWebEngineProfile`.
 
 ### YouTube Cookies
 

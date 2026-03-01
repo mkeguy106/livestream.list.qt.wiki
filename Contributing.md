@@ -156,6 +156,7 @@ src/livestream_list/
 │   ├── twitch.py
 │   ├── youtube.py
 │   ├── kick.py
+│   ├── chaturbate.py        # Chaturbate bulk + individual API
 │   └── oauth_server.py      # Local HTTP server for OAuth callbacks
 ├── chat/                    # Chat system
 │   ├── manager.py
@@ -186,7 +187,8 @@ src/livestream_list/
 │   │   ├── about.py
 │   │   ├── export.py
 │   │   ├── import_follows.py
-│   │   └── youtube_import.py
+│   │   ├── youtube_import.py
+│   │   └── chaturbate_import.py  # Import Chaturbate follows
 │   ├── stream_list/
 │   │   ├── stream_delegate.py
 │   │   └── stream_model.py
@@ -194,6 +196,7 @@ src/livestream_list/
 │       ├── chat_window.py
 │       ├── chat_widget.py
 │       ├── youtube_web_chat.py   # YouTube embedded QWebEngineView chat
+│       ├── chaturbate_web_chat.py  # Chaturbate embedded QWebEngineView chat
 │       ├── message_delegate.py
 │       ├── message_model.py
 │       ├── emote_completer.py
@@ -252,6 +255,9 @@ Common issues encountered during development:
 | `livestream.platform` AttributeError | Use `livestream.channel.platform` |
 | Badge images showing wrong channel's sub badges | Per-channel `_badge_url_map` with channel-scoped cache keys |
 | Chat scrolls even when user scrolled up | Defer buffer trimming with `_trim_paused` flag, flush on scroll-to-bottom |
+| Chaturbate cookie rotation loses sessionid | `_on_cookie_removed` must NOT remove from `_tracked_cookies` — cookies only cleared on explicit logout |
+| Chaturbate keyboard input blocked | Chaturbate's JS intercepts keydown/keypress globally; use capture-phase `stopImmediatePropagation()` on document AND window |
+| Chaturbate settings tab blank | React components need full page context; hidden via CSS in isolation |
 
 ---
 

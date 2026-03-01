@@ -6,10 +6,11 @@
 
 ### What platforms are supported?
 
-Livestream List supports three platforms:
+Livestream List supports four platforms:
 - **Twitch** - Full support (API, chat, emotes)
 - **YouTube** - Live detection via yt-dlp, embedded web chat
 - **Kick** - Full support (API, chat with OAuth)
+- **Chaturbate** - Full support (API, embedded web chat, follow import)
 
 ### Why is it called "Livestream List"?
 
@@ -53,6 +54,26 @@ Kick's API doesn't currently provide an endpoint to list followed channels. Only
 
 ---
 
+## Chaturbate
+
+### How do I sign in to Chaturbate?
+
+Go to **Preferences > Accounts > Chaturbate** and click **Sign in**. A Chaturbate login window opens directly inside the app. Once signed in, your session persists across app restarts.
+
+### How does Chaturbate chat work?
+
+Chaturbate chat uses an embedded web view (QWebEngineView) that loads the room page and isolates just the chat panel using CSS/JS injection. Since it shares the same persistent browser profile as your sign-in, chat works automatically once you're logged in.
+
+### Can I import my followed channels from Chaturbate?
+
+Yes. After signing in, click **Import Follows** in Preferences > Accounts > Chaturbate. All your followed channels are added to the app.
+
+### Why do my Chaturbate channels disappear after the first refresh?
+
+This was a known bug where QWebEngine's cookie rotation (remove old + add new) caused the session cookie to be lost. It has been fixed — if you experience this, update to the latest version.
+
+---
+
 ## Playback
 
 ### Can I use VLC instead of mpv?
@@ -83,6 +104,7 @@ You need to authenticate first:
 - **Twitch:** Login in Preferences > Accounts
 - **Kick:** Login in Preferences > Accounts
 - **YouTube:** Sign in via Preferences > Accounts
+- **Chaturbate:** Sign in via Preferences > Accounts
 
 ### Can I use the chat without watching?
 

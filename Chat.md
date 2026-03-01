@@ -17,7 +17,7 @@ Click the **chat icon** on any live channel, or right-click and select **Open Ch
 - **Tabbed window** - Multiple channels in one window (tabs wrap to multiple rows when needed)
 - **Pop-out tabs** - Right-click a tab and select "Pop Out" to create a standalone window
   - Pop-out windows have a "Pop In" button to re-dock the tab
-- **Tab colors** - Platform-colored dot icons (purple for Twitch, red for YouTube, green for Kick)
+- **Tab colors** - Platform-colored dot icons (purple for Twitch, red for YouTube, green for Kick, orange for Chaturbate)
 - **Tab flashing** - Tabs flash orange when you receive an @mention in an inactive tab (auto-stops after 60 seconds)
 - **Stream title banner** - Shows the current stream title at the top of chat, with clickable `!command` links
 - **Socials banner** - Clickable social media links (Discord, Twitter, etc.) below the title banner
@@ -275,8 +275,17 @@ Kick uses OAuth 2.1 with PKCE for secure authentication.
 
 ### Message Input Features
 
-- **Character counter** — Shows remaining characters next to the input. Turns orange at 50 remaining, red when over the limit. Limits: 500 (Twitch/Kick), 200 (YouTube).
+- **Character counter** — Shows remaining characters next to the input. Turns orange at 50 remaining, red when over the limit. Limits: 500 (Twitch/Kick/Chaturbate), 200 (YouTube).
 - **Message history** — Press **Up/Down** arrows to cycle through previously sent messages (up to 100 per tab). Any in-progress text is preserved as a draft.
+
+### Chaturbate Authentication
+
+1. Open **Preferences** > **Accounts**
+2. In the Chaturbate section, click **Sign in**
+3. Log in to Chaturbate in the embedded browser window
+4. Return to the app - you're now logged in
+
+Chaturbate uses session cookies stored in a persistent QWebEngineView profile.
 
 ### YouTube Authentication
 
@@ -374,6 +383,7 @@ Enable "Auto-open chat with stream" to automatically open chat when you launch a
 | **Twitch** | Popout, Embedded, or Default |
 | **Kick** | Chatroom page |
 | **YouTube** | Live chat (when stream is live) |
+| **Chaturbate** | Room page |
 
 ---
 
