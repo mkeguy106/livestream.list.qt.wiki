@@ -189,6 +189,11 @@ Custom `QStyledItemDelegate` that renders:
 - Message text with inline emotes
 - Timestamps (optional)
 - Special styling for alerts (subs, raids)
+- Reply context with word-wrapped parent message text
+
+### Stream Title Banner
+
+The title banner shows stream title, viewer count, uptime, and category/game. The category is a clickable link for Twitch and Kick (opens category page in browser). `ClickableTitleLabel` uses `QTextDocument.documentLayout().anchorAt()` for link hit-testing because Qt's `linkActivated` signal doesn't fire reliably for `<a>` tags after `<br>` or inside styled `<span>` elements. Links open via `webbrowser.open()` on a daemon thread to avoid blocking the UI.
 
 ### Layout
 
@@ -292,16 +297,26 @@ Uses `metadata.original_message.id` for the parent message ID, and `reply_to_ori
 
 ### Rendering
 
-The delegate renders a small reply context block above the message showing the parent author and text. Clicking the reply context opens a `ReplyThreadDialog`.
+The delegate renders a reply context block above the message showing the parent author and full text (word-wrapped, not truncated). Height is calculated via `QFontMetrics.boundingRect(TextWordWrap)` for accurate multi-line layout.
+
+Clicking the reply context opens a `ConversationDialog` showing the full @mention conversation between the two users — not just the narrow reply chain. This collects all messages where user A mentions/replies to user B and vice versa.
 
 ### Reply Thread Popup
 
-`ReplyThreadDialog` (`gui/chat/chat_widget.py`) shows the full reply thread when clicking reply context:
+`ReplyThreadDialog` (`gui/chat/chat_widget.py`) shows the full reply thread (used as fallback when the replied-to user can't be determined):
 
 - Collects the root message and all descendants (replies to replies) by walking `reply_parent_msg_id` chains
 - Displays messages chronologically with full rendering (emotes, badges, timestamps)
 - Live updates: new replies appear in real-time
 - Supports Ctrl+F search, Ctrl+C copy, and Ctrl+Wheel font size
+
+### Conversation Dialog
+
+`ConversationDialog` (`gui/chat/chat_widget.py`) shows the full conversation between two users:
+
+- Collects messages where user A @mentions or replies to user B, and vice versa
+- Opened by clicking reply context or @mentions in chat
+- Same rendering capabilities as ReplyThreadDialog (search, copy, font scaling)
 
 ---
 

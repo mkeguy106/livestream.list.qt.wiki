@@ -13,7 +13,7 @@ Monitor channels from four streaming platforms:
 | **Twitch** | Helix API + GraphQL | Full support | OAuth login available |
 | **YouTube** | yt-dlp | Embedded web chat | Sign in via Google in-app |
 | **Kick** | REST API | Full support | OAuth 2.1 + PKCE |
-| **Chaturbate** | REST API (bulk + individual) | Embedded web chat + native WebSocket | Sign in via embedded browser; all 4 tabs (Chat, PM, Users, Settings) |
+| **Chaturbate** | REST API (bulk + individual) | Embedded web chat + native WebSocket | Sign in via embedded browser; all 4 tabs (Chat, PM, Users, Settings). Private/hidden room detection with dimmed channel name and tooltip. |
 
 ### URL Auto-Detection
 
@@ -82,6 +82,7 @@ Start the app automatically when you log in.
 
 Launch streams in your preferred video player.
 
+- **Right-click context menu** - Play/Close Channel, Open Chat, Open in Browser, Favorite/Unfavorite
 - **Double-click to play** - Quick stream launch
 - **Windows note** - Streamlink and mpv must be installed separately and available in PATH
 - **Per-platform launch method** - Choose Streamlink or yt-dlp per platform (Preferences > Playback)
@@ -127,8 +128,9 @@ Native multi-channel chat with full feature support.
 - **@mention autocomplete** - Type @ to suggest usernames from chat
 - **@mention highlighting** - Messages mentioning you are highlighted with tab flashing
 - **Reply to messages** - Right-click → Reply, with visual indicator showing parent message
-- **Reply thread popup** - Click reply context to open full reply thread in a dedicated window
+- **Reply thread popup** - Click reply context to open the full conversation between the two users (via @mentions and replies) in a dedicated window. Reply context shows the full parent message with word-wrap (no truncation).
 - **Conversation view** - Click @mention to see the back-and-forth conversation
+- **Clickable category/game** - Title banner shows stream category (e.g., "Just Chatting") as a clickable link that opens the platform's category page (Twitch directory, Kick category). YouTube shows category as plain text.
 - **Whispers/DMs** (Twitch) - Send and receive direct messages
 - **Spellcheck & Auto-Correct** - Real-time spellcheck with custom dictionary and automatic correction of obvious typos. Uses hunspell on Linux, pyspellchecker on Windows.
 - **Smooth scrolling** - Animated scroll on new messages with instant jump for manual scroll-to-bottom
@@ -160,6 +162,7 @@ Native multi-channel chat with full feature support.
 - **Hype Chat** - Paid pinned messages with dismissable banner
 - **Hype Train banner** (Twitch) - Purple-themed banner showing level, progress, and countdown when a Hype Train is active
 - **Raid banner** (Twitch) - Orange-themed banner showing raider name, viewer count, and live countdown timer (120 seconds)
+- **Sub Anniversary banner** (Twitch) - Shows sub anniversary milestone with "Share on Twitch" link. Auto-dismisses on share, persists dismissal across sessions (keyed by billing cycle)
 
 ### Chat Logging
 - **Persistent logs** - Per-channel JSONL or plain text logging to disk
