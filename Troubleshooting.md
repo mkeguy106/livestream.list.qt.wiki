@@ -227,6 +227,18 @@ python -c "import livestream_list"
 livestream-list-qt 2>&1
 ```
 
+### "Already Running" but app isn't visible
+
+If the app crashed without cleaning up its socket, the next launch may think it's already running. This is handled automatically (the app removes stale sockets and retries), but if it persists:
+
+```bash
+# Remove the stale socket manually (Linux)
+rm /tmp/livestream-list-qt
+
+# Or use --allow-multiple to bypass the check
+livestream-list-qt --allow-multiple
+```
+
 ---
 
 ## Resetting the App

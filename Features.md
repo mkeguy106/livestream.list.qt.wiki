@@ -68,6 +68,22 @@ Keep the app running when the window is closed to continue receiving notificatio
 
 ---
 
+## Single Instance
+
+Only one instance of the app can run at a time. If you try to launch a second instance:
+
+- The existing window is brought to the foreground
+- A warning dialog is shown ("Already Running")
+- The second instance exits cleanly
+
+To override this behavior, use the `--allow-multiple` (or `-m`) command-line flag:
+
+```bash
+livestream-list-qt --allow-multiple
+```
+
+---
+
 ## Launch on Startup
 
 Start the app automatically when you log in.
