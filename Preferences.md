@@ -249,6 +249,13 @@ Each platform can use either **Streamlink** or **yt-dlp** to launch streams:
 | Kick | Streamlink |
 | Chaturbate | yt-dlp |
 
+### Auto-Play
+
+| Setting | Description |
+|---------|-------------|
+| **Global auto-play toggle** | Toolbar button ("A") that enables/disables all auto-launching globally. When ON, the button has an accent-colored background. When OFF, per-channel auto-launch buttons appear greyed out but remain toggleable. Default: enabled. |
+| **Per-channel auto-launch** | Toggle the "A" button on each channel row to auto-launch that channel when it goes live. Only fires when the global auto-play toggle is also enabled. |
+
 ### Streamlink Path
 
 Path to Streamlink executable.

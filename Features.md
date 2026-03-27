@@ -108,6 +108,7 @@ Launch streams in your preferred video player.
 - **Custom arguments** - Configure streamlink and player arguments
 - **Console window** - View streamlink/yt-dlp output in real-time (Preferences > Playback), auto-closes when stream ends (configurable)
 - **Record streams** - Save streams to disk while watching as `.ts` files with auto-generated filenames (Preferences > Playback)
+- **Auto-play** - Per-channel auto-launch when a stream goes live (toggle the "A" button on each channel row). Global auto-play toggle in toolbar enables/disables all auto-launching at once.
 - **Low latency** - `--twitch-low-latency`, `--kick-low-latency` for minimal delay
 - **Twitch Turbo** - Automatic browser auth-token extraction for ad-free viewing (enabled by default)
 
