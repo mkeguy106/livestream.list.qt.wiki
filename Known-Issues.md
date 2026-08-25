@@ -71,6 +71,30 @@ Works on GNOME 40+.
 
 ---
 
+## Window Position Not Remembered (non-KDE Wayland)
+
+**Issue:** On a Wayland session that is not running KWin, the app opens
+wherever the compositor decides rather than where you closed it.
+
+**Symptoms:**
+- The window opens under the mouse cursor, or centered, every launch
+- Position is correct on KDE Plasma but not on GNOME or a wlroots desktop
+
+**Cause:** The Wayland protocol deliberately does not let a client read or set
+its own absolute position — this is a design decision, not a bug in the app.
+KDE exposes a scripting interface that lets the app ask KWin to place the
+window; most other Wayland compositors expose no equivalent.
+
+**Workarounds:**
+- Log into an X11 session instead, where position works normally
+- On GNOME, use an extension that forces window positions per application
+- On KDE, verify KWin scripting is reachable:
+  `qdbus org.kde.KWin /Scripting` should list methods
+
+Sizes are still remembered everywhere — only position is affected.
+
+---
+
 ## Flatpak Sandbox Restrictions
 
 **Issue:** Flatpak's sandbox limits some functionality.

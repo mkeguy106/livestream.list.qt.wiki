@@ -94,6 +94,25 @@ Start the app automatically when you log in.
 
 ---
 
+## Remembers Window Position
+
+The main window and the chat window reopen where you last closed them, at the
+same size.
+
+- Position and size are saved when the window closes
+- If the saved spot is no longer on any screen — you unplugged a monitor, or
+  changed your display layout — the app ignores it and lets your desktop place
+  the window as it normally would. It never gets stranded off-screen.
+- Nothing to configure; it is always on
+
+**Linux note:** this requires KWin, the KDE Plasma window manager. Wayland
+gives applications no way to read or set their own position, so the app asks
+KWin to do it. On GNOME, wlroots compositors, or any other Wayland desktop, the
+compositor decides where windows open and the app cannot override it. An X11
+session is unaffected by this limitation. Windows and macOS work normally.
+
+---
+
 ## Streamlink Integration
 
 Launch streams in your preferred video player.

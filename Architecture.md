@@ -224,6 +224,7 @@ monitor.reset_all_sessions()
 | `gui/app.py` | QApplication, AsyncWorker, entry point |
 | `gui/main_window.py` | MainWindow, StreamRow, dialogs |
 | `gui/tray.py` | System tray icon |
+| `gui/kwin_placement.py` | Window position persistence via KWin scripting (KDE Wayland) |
 | `gui/chat/chat_window.py` | Chat window with tabs |
 | `gui/chat/chat_widget.py` | Single channel chat |
 | `gui/chat/message_delegate.py` | Message rendering |
@@ -243,6 +244,53 @@ monitor.reset_all_sessions()
 | `chat/spellcheck/checker.py` | Spellcheck engine + autocorrect confidence logic |
 | `gui/chat/message_model.py` | Chat message list model with deferred trim |
 | `api/*.py` | Platform API clients (Twitch, YouTube, Kick, Chaturbate) |
+
+---
+
+## Window Placement (KDE Wayland)
+
+Wayland does not let a client read or set its own absolute position:
+`QWidget.pos()` returns `(0, 0)` and `move()` is ignored by the compositor.
+Qt alone therefore cannot restore a window to where it was closed. On KDE the
+app drives KWin's scripting interface over D-Bus instead
+(`gui/kwin_placement.py`).
+
+```
+Startup                                    Runtime
+-------                                    -------
+register_window(role, title, saved)        user drags the window
+  |                                          |
+  v                                          v
+validate against QGuiApplication.screens() KWin script fires
+  |                                        interactiveMoveResizeFinished
+  v                                          |
+generate kwin-placement.js                   v
+  |                                        callDBus -> app's D-Bus object
+  v                                          |
+loadScript + start via org.kde.KWin          v
+  |                                        PlacementRegistry caches position
+  v                                          |
+script hooks workspace.windowAdded,          v
+matches by PID, applies position           closeEvent saves the cached value
+```
+
+**Design points:**
+
+- **Matched by PID, not window class.** `resourceClass` differs between native
+  and Flatpak builds; the PID is exact and cannot collide with another app.
+- **Position from KWin, size from Qt.** `frameGeometry` includes the titlebar
+  while `resize()` takes the client area, so mixing the two grows the window a
+  little on every launch. `KWinPlacement.position()` returns position only.
+- **Off-screen geometry is dropped, not corrected.** If the titlebar would not
+  land on any connected screen, no placement is emitted at all and KWin applies
+  its normal policy. The window is never recentered against the user's wishes.
+- **Degrades to a no-op.** Every method checks whether KWin is on the session
+  bus first, so non-KDE desktops, X11 and Windows keep their prior behavior.
+- **Geometry helpers are Qt-free**, so they unit-test without a QApplication
+  (`tests/test_kwin_placement.py`).
+
+Flatpak builds need `--talk-name=org.kde.KWin` and
+`--own-name=app.livestreamlist.Placement.*` in the manifest.
 
 ---
 
