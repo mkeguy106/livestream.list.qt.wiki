@@ -127,6 +127,24 @@ If missing:
 
 ---
 
+## Twitch Channels All Show Offline
+
+### Every Twitch channel is offline, or the list is empty with "Hide offline" on
+
+**Cause:** On 2026-10-07 Twitch started rejecting the live-status query used by versions up to v1.11.3. Every Twitch channel comes back offline, so with *Hide offline* enabled they all disappear. Being logged in to Twitch makes no difference, because live status is checked without your login.
+
+**How to confirm:** The log shows this line once per batch on every refresh:
+
+```
+livestream_list.api.twitch - WARNING - GraphQL batch query failed with status 400
+```
+
+The log is at `~/.var/app/app.livestreamlist.LivestreamListQt/data/livestream-list-qt/logs/livestream-list-qt.log` (Flatpak) or `~/.local/share/livestream-list-qt/logs/livestream-list-qt.log` (from source).
+
+**Solution:** Update to v1.11.4 or later. From v1.11.4 the warning also includes Twitch's own error message, so a future change on Twitch's side is diagnosable straight from the log.
+
+---
+
 ## YouTube Channels Not Detecting Live Status
 
 ### Channel not showing as live

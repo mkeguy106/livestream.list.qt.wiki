@@ -38,20 +38,21 @@ Used for public data without authentication:
 
 ### Batched Queries
 
-GraphQL queries are batched for efficiency:
-- Up to 35 channels per request
-- Reduces API calls significantly
+Live status is batched through the plural `users(logins:)` field:
+- Up to 100 channels per request, with the logins passed as GraphQL variables
+- Results come back in request order, with `null` for logins that no longer exist (banned, renamed, deleted)
 
 ```python
-# Example batch query structure
+# Batch query structure
 query = """
-query {
-  user1: user(login: "channel1") { stream { ... } }
-  user2: user(login: "channel2") { stream { ... } }
-  ...
+query GetStreamsBatch($logins: [String!]) {
+  users(logins: $logins) { id login stream { ... } lastBroadcast { startedAt } }
 }
 """
+variables = {"logins": ["channel1", "channel2", ...]}
 ```
+
+**Do not batch with aliases** (`u0: user(login: "a") u1: user(login: "b") ...`). Since 2026-10-07 Twitch rejects any query with more than 15 root field aliases with HTTP 400 (`The number of root field aliases N exceeds the root field aliases limit allowed (15)`). Versions before v1.11.4 batched 35 aliases per request and every Twitch channel showed as offline.
 
 ### Chat: IRC WebSocket
 
