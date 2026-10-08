@@ -187,6 +187,8 @@ GET https://chaturbate.com/api/ts/roomlist/room-list/?follow=true&limit=90&offse
 
 Returns all online followed rooms in a paginated response. Requires `sessionid` cookie from QWebEngine login. This is the primary monitoring method — typically 1-2 requests for all followed channels.
 
+**Fallback:** when the bulk API can't be used (not logged in, or the bulk request fails or times out), each channel is checked through the individual endpoint, 6 requests at a time. That takes ~2.5s for ~100 channels. Before v1.11.6 these checks ran one at a time with a 2s pause between them, about 4 minutes for 100 channels. Every platform's refresh waits for the slowest one, so the whole list stopped updating for that time.
+
 ### Authentication
 
 No OAuth. Django session/cookie-based. Session cookies are obtained via QWebEngine login in Preferences > Accounts. The shared `QWebEngineProfile` ("chaturbate_chat") persists cookies to disk.
@@ -263,6 +265,10 @@ yt-dlp doesn't have rate limits, but each call is slow. Batch size is limited to
 ### Kick
 
 Kick may rate limit aggressive requests. The app handles this with automatic retries.
+
+### Chaturbate
+
+The bulk endpoint needs 1-2 requests per refresh. The individual-endpoint fallback runs at most 6 requests at once; at that rate 107 channels were measured to return no 429s. A 429 is retried with backoff, holding its slot while it waits.
 
 ---
 

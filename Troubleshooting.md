@@ -145,6 +145,18 @@ The log is at `~/.var/app/app.livestreamlist.LivestreamListQt/data/livestream-li
 
 ---
 
+## Stream List Stops Updating for Several Minutes
+
+### Live statuses freeze, then all update at once
+
+**Cause:** In versions up to v1.11.4, if the Chaturbate bulk check couldn't be used (not logged in to Chaturbate, or the bulk request timed out), Chaturbate channels were checked one at a time with a 2-second pause between them. With 100 Chaturbate channels that took about 4 minutes. Every platform's refresh waits for the slowest one, so Twitch, YouTube and Kick stopped updating too.
+
+**How to confirm:** The log shows `Chaturbate bulk API error`, or `Chaturbate bulk: no cookies available`, followed by several `Refresh already in progress, ignoring request` lines.
+
+**Solution:** Update to v1.11.6 or later, where the same check takes a few seconds. Logging in to Chaturbate (Preferences > Accounts) also avoids the per-channel check in normal operation.
+
+---
+
 ## YouTube Channels Not Detecting Live Status
 
 ### Channel not showing as live
@@ -201,6 +213,16 @@ The log is at `~/.var/app/app.livestreamlist.LivestreamListQt/data/livestream-li
 **Cause:** No write permission to selected location.
 
 **Solution:** Export to your home directory or Documents folder.
+
+---
+
+## Windows v1.11.5 Crashes on Start
+
+### `Fatal Python error: none_dealloc: deallocating None`
+
+**Cause:** The v1.11.5 Windows installer was built with PySide6 6.12.0, which has a bug in how it tracks Python's `None` object. The Windows build runs Python 3.10, where that bug crashes the app soon after it starts drawing. The Flatpak runs Python 3.12 and is not affected. v1.11.5 was withdrawn within the hour.
+
+**Solution:** Install v1.11.6 or later, which keeps PySide6 on 6.11.
 
 ---
 
