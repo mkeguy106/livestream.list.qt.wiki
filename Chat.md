@@ -17,11 +17,12 @@ Click the **chat icon** on any live channel, or right-click and select **Open Ch
 - **Tabbed window** - Multiple channels in one window (tabs wrap to multiple rows when needed)
 - **Pop-out tabs** - Right-click a tab and select "Pop Out" to create a standalone window
   - Pop-out windows have a "Pop In" button to re-dock the tab
+- **Close Tab** - Right-click a tab and select "Close Tab" (same as the tab's x button)
 - **Tab colors** - Platform-colored dot icons (purple for Twitch, red for YouTube, green for Kick, orange for Chaturbate)
 - **Tab flashing** - Tabs flash orange when you receive an @mention in an inactive tab (auto-stops after 60 seconds)
 - **Stream title banner** - Shows the current stream title at the top of chat, with clickable `!command` links
 - **Socials banner** - Clickable social media links (Discord, Twitter, etc.) below the title banner
-- **Auth banner** - "Not logged in" indicator when not authenticated (read-only mode)
+- **Login banner** - "Not logged in — <platform> chat is read-only." above the input when not logged in, with a **Log in...** link that opens Preferences > Accounts
 
 ### Quick Settings (Gear Icon)
 
@@ -33,8 +34,12 @@ Click the gear icon for a dropdown with quick toggles:
 - Animate Emotes
 - User Card on Hover
 - Spellcheck
+- Auto-Correct
+- Show Title Banner
+- Show Socials Banner
+- Show Sub Anniversary
 - Always on Top
-- More Settings...
+- Chat Preferences...
 
 ---
 
@@ -71,7 +76,7 @@ Additional emote features:
 - **User emotes** - Twitch subscriber emotes from other channels (requires `user:read:emotes` scope)
 - **Emote scaling** - Emotes scale with font size
 - **Emote caching** - Two-tier cache (memory + disk) for fast loading
-- **Emote refresh** - Chat menu > Refresh Emotes (**Ctrl+Shift+E**) to clear cache and re-fetch
+- **Self-healing downloads** - An emote that failed to download (for example during a network blip) is tried again after a short pause instead of staying as text
 
 Configure which providers to use in Preferences > Chat.
 
@@ -147,7 +152,7 @@ Send and receive Twitch whispers (DMs) directly in the app:
 - Start a new whisper via **Chat > New Whisper** (**Ctrl+W**) or right-click a message > "Send Whisper"
 - Conversations are persisted between sessions
 - Tab flashes on new incoming whispers
-- Requires Twitch OAuth login
+- Requires Twitch OAuth login. Without one, New Whisper says "Whispers need a Twitch login." and offers **Open Preferences...**
 
 ---
 
@@ -221,7 +226,7 @@ Old log files are automatically deleted when total usage exceeds the disk limit.
   - Reply (enter reply mode)
   - Send Whisper (Twitch, opens DM tab)
   - Copy Username
-  - Block / Unblock user
+  - Block User / Unblock User (a line above the input confirms it and says where to undo: Preferences > Chat > Blocked Users)
   - Set / Edit / Clear Nickname
   - Add / Edit / Remove Note
   - Open Channel
@@ -253,21 +258,43 @@ Add custom words that trigger mention-style highlighting:
 
 ---
 
+## Connection and Reconnecting
+
+Chat connects when you open a tab and reconnects by itself if the connection drops.
+
+- **Status line** - While chat is down, a line under the messages reads "Chat disconnected. Reconnecting in Ns…". Messages already received stay visible.
+- **Reconnect now** - The button next to the countdown skips the wait
+- **Keeps trying** - Reconnect attempts wait a little longer each time, up to one minute apart, and do not stop on their own
+- **Silent drops are noticed** - After a suspend/resume or a network change a connection can die without any error. The app checks a quiet connection after about a minute and reconnects if the server does not answer.
+- **Reconnect** - In the rare case where reconnecting cannot continue, the line reads "Chat disconnected and will not reconnect on its own." with a **Reconnect** button. If that keeps failing, log in again in Preferences > Accounts.
+
+---
+
 ## Sending Messages
 
-To send messages, you must authenticate with the streaming platform.
+To send messages, you must log in to the streaming platform. Until you do, the input is disabled and the banner above it has a **Log in...** link that opens Preferences > Accounts.
+
+### When a Message Cannot Be Sent
+
+A message that could not be sent is never dropped silently. The reason appears in the banner above the input:
+
+- **Not connected** - "Not connected — your message was not sent." Your text stays in the box; send it again once chat reconnects. This notice stays until the chat is back.
+- **Rejected by the platform** - For example slow mode or followers-only mode
+- **Login problems** - For example an expired login
+
+Errors other than "not connected" go away by themselves after about 20 seconds, or as soon as a message of yours goes out.
 
 ### Twitch Authentication
 
 1. Open **Preferences** > **Accounts**
-2. In the Twitch section, click **Login**
+2. In the Twitch section, click **Log in**
 3. Authorize in your browser
 4. Return to the app - you're now logged in
 
 ### Kick Authentication
 
 1. Open **Preferences** > **Accounts**
-2. In the Kick section, click **Login**
+2. In the Kick section, click **Log in**
 3. Authorize in your browser
 4. Return to the app - you're now logged in
 
@@ -281,7 +308,7 @@ Kick uses OAuth 2.1 with PKCE for secure authentication.
 ### Chaturbate Authentication
 
 1. Open **Preferences** > **Accounts**
-2. In the Chaturbate section, click **Sign in**
+2. In the Chaturbate section, click **Log in**
 3. Log in to Chaturbate in the embedded browser window
 4. Return to the app - you're now logged in
 
@@ -289,7 +316,10 @@ Chaturbate uses session cookies stored in a persistent QWebEngineView profile.
 
 ### YouTube Authentication
 
-YouTube chat requires browser cookies. See [YouTube Cookies Setup](https://github.com/mkeguy106/livestream.list.qt/blob/main/docs/youtube-cookies.md) for instructions.
+1. Open **Preferences** > **Accounts**
+2. In the YouTube section, click **Log in**
+3. Log in to your Google account in the window that opens
+4. YouTube chat tabs now use your account
 
 **Note:** YouTube subscriber-only chats have limitations. See [[Known-Issues#youtube-subscriber-only-chat-restrictions]].
 
@@ -306,9 +336,10 @@ YouTube chat requires browser cookies. See [YouTube Cookies Setup](https://githu
 | **Ctrl+C** | Copy selected message(s) |
 | **Ctrl+F** | Toggle message search |
 | **Ctrl+W** | New Whisper dialog |
-| **Ctrl+,** | Open Chat Settings |
-| **Ctrl+Shift+E** | Refresh emotes |
-| **Ctrl+Wheel** | Adjust font size (8-72pt) |
+| **Ctrl+,** | Open Preferences (on the Chat tab) |
+| **Ctrl+E** | Open emote picker |
+| **Ctrl+=** / **Ctrl+-** | Zoom the chat in / out |
+| **Ctrl+Wheel** | Adjust font size (4-30pt) |
 | **Up/Down** | Navigate autocomplete suggestions |
 
 ---
@@ -326,22 +357,21 @@ Configure chat in **Preferences > Chat**:
 | **Emote providers** | Which emote sources to load (7TV, BTTV, FFZ) |
 | **Show emotes** | Toggle inline emote display |
 | **Animate emotes** | Toggle emote animation |
-| **Show badges** | Display user badges (all or moderator-only) |
-| **Show name colors** | Use platform username colors |
-| **Spellcheck** | Enable real-time spellcheck |
-| **Auto-Correct** | Automatically fix obvious typos (requires spellcheck) |
-| **Max messages** | Message buffer limit to reduce memory usage |
+| **Show badges** / **Show mod/VIP badges** | Which user badges are displayed |
+| **Show name colors** | Draw each chatter's name in the color they chose on the platform |
+| **Enable spellcheck** | Enable real-time spellcheck |
+| **Auto-correct misspelled words** | Automatically fix obvious typos (requires spellcheck) |
+| **Messages kept per chat** | Message buffer limit to reduce memory usage |
 | **Alternating row colors** | Even/odd row background colors |
-| **Mention highlight color** | Background color for @mention messages |
-| **Banner colors** | Stream title banner background and text colors |
-| **Show stream title** | Toggle stream title banner |
-| **Show socials** | Toggle channel socials banner |
+| **Mention highlight / banner colors** | Part of the theme (Preferences > Appearance) |
+| **Show stream title banner** | Toggle stream title banner |
+| **Show channel socials banner** | Toggle channel socials banner |
 | **Deleted messages** | How to display moderated messages: Strikethrough, Truncated, or Hidden |
 | **Highlight keywords** | Custom words that trigger mention-style highlighting |
 | **Blocked users** | Manage blocked users with search and platform filters |
 | **User nicknames** | Manage custom display names with search and platform filters |
 | **User notes** | Manage user notes with search and platform filters |
-| **Emote cache size** | Disk cache size limit for emote images |
+| **Emote disk cache limit** | Disk cache size limit for emote images (Preferences > General) |
 
 ---
 
@@ -352,7 +382,7 @@ Alternative to built-in chat - opens in your web browser.
 ### Enable Browser Chat
 
 1. Open **Preferences** > **Chat**
-2. Uncheck "Use built-in chat"
+2. Set **Client** to **Browser**
 3. Configure browser chat options
 
 ### Chat URL Type (Twitch)
@@ -372,9 +402,13 @@ Choose which browser opens chat:
 - Edge
 - Firefox
 
+### Open in New Window
+
+**Open in new window** opens chat in a browser window of its own instead of a tab. It needs a specific browser: with **System Default** selected the option is disabled, because the default browser opens chat wherever it chooses.
+
 ### Auto-Open
 
-Enable "Auto-open chat with stream" to automatically open chat when you launch a stream.
+Enable **Open chat when I play a stream** to automatically open chat when you launch a stream.
 
 ### Platform Support
 
@@ -391,7 +425,7 @@ Enable "Auto-open chat with stream" to automatically open chat when you launch a
 
 ### Reduce Memory Usage
 
-If chat uses too much memory, reduce **Max messages** in Preferences > Chat. Messages beyond this limit are removed from the display. Scrolling up defers trimming so you don't lose messages while reading.
+If chat uses too much memory, reduce **Messages kept per chat** in Preferences > Chat. Messages beyond this limit are removed from the display. Scrolling up defers trimming so you don't lose messages while reading.
 
 ### Multiple Channels
 
@@ -399,7 +433,7 @@ The tabbed interface lets you monitor multiple chats simultaneously. Pop out tab
 
 ### Emote Loading
 
-Emotes are loaded per-channel when you join. Large emote sets may take a moment to fully load. Use **Ctrl+Shift+E** to refresh emotes if they appear stale.
+Emotes are loaded per-channel when you join. Large emote sets may take a moment to fully load.
 
 ### Font Size
 

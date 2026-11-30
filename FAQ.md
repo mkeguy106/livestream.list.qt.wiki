@@ -24,17 +24,17 @@ Yes! The source code is available under GPL-2.0 at [GitHub](https://github.com/m
 
 ## YouTube
 
-### How do I sign in to YouTube?
+### How do I log in to YouTube?
 
-Go to **Preferences > Accounts > YouTube** and click **Sign in**. A Google sign-in window opens directly inside the app. Once signed in, your session persists across app restarts — no need to sign in again.
+Go to **Preferences > Accounts > YouTube** and click **Log in**. A Google login window opens directly inside the app. Once logged in, your session persists across app restarts — no need to log in again.
 
 ### How does YouTube chat work?
 
 YouTube chat uses an embedded web view (QWebEngineView) that loads YouTube's native popout chat page. Since it shares the same persistent browser profile as your sign-in, chat works automatically once you're logged in. This provides the full YouTube chat experience including emotes, Super Chats, and membership features.
 
-### Do I need to re-sign in after restarting the app?
+### Do I need to log in again after restarting the app?
 
-No. Your Google session is stored in a persistent browser profile on disk and survives app restarts. You only need to sign in once.
+No. Your Google session is stored in a persistent browser profile on disk and survives app restarts. You only need to log in once.
 
 ### Why is YouTube channel detection slower?
 
@@ -50,15 +50,15 @@ Kick requires OAuth 2.1 authentication to send chat messages. This is their offi
 
 ### Why can't I import Kick follows?
 
-Kick's API doesn't currently provide an endpoint to list followed channels. Only Twitch supports follow import.
+Kick's API doesn't currently provide an endpoint to list followed channels. Follow import is available for Twitch, YouTube (subscriptions) and Chaturbate. Add Kick channels by name or link.
 
 ---
 
 ## Chaturbate
 
-### How do I sign in to Chaturbate?
+### How do I log in to Chaturbate?
 
-Go to **Preferences > Accounts > Chaturbate** and click **Sign in**. A Chaturbate login window opens directly inside the app. Once signed in, your session persists across app restarts.
+Go to **Preferences > Accounts > Chaturbate** and click **Log in**. A Chaturbate login window opens directly inside the app. Once logged in, your session persists across app restarts.
 
 ### How does Chaturbate chat work?
 
@@ -66,7 +66,11 @@ Chaturbate chat uses an embedded web view (QWebEngineView) that loads the room p
 
 ### Can I import my followed channels from Chaturbate?
 
-Yes. After signing in, click **Import Follows** in Preferences > Accounts > Chaturbate. All your followed channels are added to the app.
+Yes. After logging in, click **Import Follows** in Preferences > Accounts > Chaturbate. All your followed channels are added to the app.
+
+### Do I have to log in to Chaturbate to monitor channels?
+
+No. Without a login each Chaturbate channel is checked individually. With a login, the rooms your account follows are checked together in one or two requests. Rooms in your list that the account does not follow are still checked individually, and one that was offline is checked again at most every 5 minutes, so it can take a few minutes to show as live.
 
 ### Why do my Chaturbate channels disappear after the first refresh?
 
@@ -78,11 +82,23 @@ This was a known bug where QWebEngine's cookie rotation (remove old + add new) c
 
 ### Can I use VLC instead of mpv?
 
-Yes! Change the player in Preferences > Streamlink > Player to `vlc`.
+Yes! Change **Player location** in Preferences > Playback to `vlc`.
 
 ### Can I use a different player?
 
-Any video player that accepts stream URLs works. Set the full path in Preferences > Streamlink > Player.
+Any video player that accepts stream URLs works. Set the full path in Preferences > Playback > Player location.
+
+### Why does it say "Can't Start Playback"?
+
+Streamlink or the video player could not be found. The message names the missing program and where it was looked for. Install it, or click **Open Playback Preferences** and set its location. See [[Troubleshooting#stream-wont-launch]].
+
+### Can I play a channel that is shown as offline?
+
+Yes. The list can be behind (the channel went live since the last refresh) or a check may have failed. Double-click the channel and choose **Play Anyway** when asked.
+
+### What does the "A" button do?
+
+It is auto-play. The **A** on a channel's row marks that channel: the player starts by itself when it goes live. The **A** in the toolbar pauses or resumes auto-play for all channels at once.
 
 ### Why does Streamlink need to be installed separately?
 
@@ -101,10 +117,20 @@ Emotes are enabled by default. Configure which providers to use in Preferences >
 ### How do I send messages?
 
 You need to authenticate first:
-- **Twitch:** Login in Preferences > Accounts
-- **Kick:** Login in Preferences > Accounts
-- **YouTube:** Sign in via Preferences > Accounts
-- **Chaturbate:** Sign in via Preferences > Accounts
+- **Twitch:** Log in in Preferences > Accounts
+- **Kick:** Log in in Preferences > Accounts
+- **YouTube:** Log in in Preferences > Accounts
+- **Chaturbate:** Log in in Preferences > Accounts
+
+While you are not logged in, the banner above the chat input has a **Log in...** link that takes you there.
+
+### What happens when chat disconnects?
+
+The chat reconnects by itself and keeps trying; a line under the messages shows the countdown, with a **Reconnect now** button to skip the wait. A message you try to send while chat is down is not lost: it stays in the input box and a notice tells you it was not sent.
+
+### How do I unblock someone I blocked in chat?
+
+Open Preferences > Chat > Blocked Users, select the user and click **Remove Selected**. You can also right-click one of their earlier messages and choose **Unblock User**.
 
 ### Can I use the chat without watching?
 
@@ -144,9 +170,21 @@ No data is sent to external servers (except API calls to the streaming platforms
 
 ### How do I backup my channels?
 
-Use File > Export to save channels and settings to a JSON file.
+Use File > Export... to save channels and settings to a JSON file.
 
-To restore: File > Import and select your backup file.
+To restore: File > Import... and select your backup file. If the file contains settings, you are asked whether to import the channels only or the channels and the settings.
+
+### Is it safe to import a channel list someone sent me?
+
+An import can add channels and, only if you choose **Import Channels and Settings**, change preferences such as appearance, notifications and chat options. It never imports logins, program paths or arguments, folders, or window positions, and imported channels never have auto-play turned on, so a shared file cannot change which programs run on your computer or start anything by itself.
+
+### I removed a channel by mistake. Can I get it back?
+
+Yes. Removing a channel moves it to the trash. Open **View > Trash Bin...**, select it and click **Restore Selected**. Only **Delete Permanently** and **Empty Trash** remove channels for good.
+
+### My settings were reset. What happened?
+
+If `settings.json` could not be read at startup, the app starts with default settings, tells you so, and keeps the unreadable file next to it as `settings.json.corrupt-<time>`. Your logins are not affected. The same kind of copy is made for a channel list that cannot be read.
 
 ### Can I sync between computers?
 
@@ -154,7 +192,7 @@ Not directly. Export your settings on one computer and import on another. Or syn
 
 ### Are my login tokens secure?
 
-OAuth tokens are stored in your local settings file. They are not encrypted, so protect your config directory appropriately. Tokens can be revoked by logging out in the app or changing your password on the platform.
+Login tokens are stored in your system keyring (for example GNOME Keyring or KWallet) when one is available. If no keyring is available they fall back to your local settings file, where they are not encrypted, so protect your config directory appropriately. Tokens can be revoked by logging out in the app or changing your password on the platform. Tokens and cookies are never written to an export file.
 
 ---
 

@@ -11,9 +11,9 @@ Monitor channels from four streaming platforms:
 | Platform | Live Detection | Chat | Notes |
 |----------|---------------|------|-------|
 | **Twitch** | Helix API + GraphQL | Full support | OAuth login available |
-| **YouTube** | yt-dlp | Embedded web chat | Sign in via Google in-app |
+| **YouTube** | yt-dlp | Embedded web chat | Log in with Google in-app |
 | **Kick** | REST API | Full support | OAuth 2.1 + PKCE |
-| **Chaturbate** | REST API (bulk + individual) | Embedded web chat + native WebSocket | Sign in via embedded browser; all 4 tabs (Chat, PM, Users, Settings). Private/hidden room detection with dimmed channel name and tooltip. |
+| **Chaturbate** | REST API (bulk + individual) | Embedded web chat + native WebSocket | Log in via embedded browser; all 4 tabs (Chat, PM, Users, Settings). Private/hidden room detection with dimmed channel name and tooltip. |
 
 ### URL Auto-Detection
 
@@ -27,6 +27,14 @@ Paste any URL and the platform is automatically detected:
 ### Clipboard Auto-Paste
 
 When opening the Add Channel dialog, any streaming URL in your clipboard is automatically pasted.
+
+### Add Channel Dialog
+
+- Stays open after each add, so several channels can be added in a row
+- Reports every outcome: added, already in your list, not found, or lookup failed
+- Refuses links to videos and other non-channel pages, and says what to paste instead
+
+See [[Adding-Channels]].
 
 ---
 
@@ -43,16 +51,18 @@ Get notified when your favorite streamers go live.
 - **Per-platform filter** - Enable/disable notifications per platform (Twitch, YouTube, Kick, Chaturbate)
 - **Quiet hours** - Schedule a time range where notifications are silenced (e.g., 22:00 to 08:00)
 - **Raid notifications** - Desktop notification when a Twitch channel you're chatting in gets raided
+- **Works without notify-send** - On Linux, notifications are sent with `notify-send` when it is installed and over D-Bus otherwise; Windows uses native notifications
+- **No repeat alerts after an outage** - A channel that was live before a failed check and is still on the same broadcast afterwards does not notify again
 
 ---
 
 ## System Tray
 
-Minimize to tray and stay running in the background.
+Keep the app running in the background with an icon in the tray.
 
-- **Tray icon** - Shows app status
+- **Tray icon** - Follows the app's theme colors
 - **Click to restore** - Single click brings window back
-- **Right-click menu** - Quick access to refresh, preferences, quit
+- **Right-click menu** - Open Livestream List (Qt), Notifications on/off, Recent Notifications..., Quit
 - **Desktop compatibility** - Works on KDE, XFCE, Cinnamon, Budgie, LXQt, MATE
 - **GNOME support** - Requires [AppIndicator extension](https://extensions.gnome.org/extension/615/appindicator-support/)
 
@@ -62,9 +72,10 @@ Minimize to tray and stay running in the background.
 
 Keep the app running when the window is closed to continue receiving notifications.
 
-- **First-launch prompt** - Choose behavior on first close
-- **Configurable** - Change setting anytime in Preferences > General
-- **Tray indicator** - Shows when running in background
+- **First-close prompt** - Choose **Keep Running** or **Quit** the first time you close the window (**Cancel** leaves it open)
+- **Minimized, not hidden** - While it keeps running, closing the window minimizes it; quit with File > Quit (**Ctrl+Q**) or from the tray icon
+- **Configurable** - Change it anytime in Preferences > General ("Keep running (minimized) when the window is closed")
+- **Needs a tray icon** - Without a system tray the option is disabled and closing the window always quits
 
 ---
 
@@ -117,19 +128,21 @@ session is unaffected by this limitation. Windows and macOS work normally.
 
 Launch streams in your preferred video player.
 
-- **Right-click context menu** - Play/Close Channel, Open Chat, Open in Browser, Favorite/Unfavorite
+- **Right-click context menu** - Play / Stop Playback, Open Chat, Open in Browser, Add to / Remove from Favorites, Enable / Disable Auto-play, Move to Trash...
 - **Double-click to play** - Quick stream launch
+- **Clear launch errors** - If Streamlink or the player is missing, a "Can't Start Playback" message names the missing program and offers to open Preferences > Playback
+- **Play a channel shown as offline** - The list can be behind, so an offline channel can still be tried: the app asks first, and **Play Anyway** launches it
 - **Windows note** - Streamlink and mpv must be installed separately and available in PATH
 - **Per-platform launch method** - Choose Streamlink or yt-dlp per platform (Preferences > Playback)
 - **Defaults** - YouTube uses yt-dlp, Twitch and Kick use Streamlink, Chaturbate uses yt-dlp
 - **Playback tracking** - Shows "Playing" indicator with stop button
 - **Player selection** - mpv (default), VLC, or custom player
 - **Custom arguments** - Configure streamlink and player arguments
-- **Console window** - View streamlink/yt-dlp output in real-time (Preferences > Playback), auto-closes when stream ends (configurable)
+- **Console window** - View streamlink/yt-dlp output in real-time in a "Player output" window (Preferences > Playback), auto-closes when stream ends (configurable)
 - **Record streams** - Save streams to disk while watching as `.ts` files with auto-generated filenames (Preferences > Playback)
-- **Auto-play** - Per-channel auto-launch when a stream goes live (toggle the "A" button on each channel row). Global auto-play toggle in toolbar enables/disables all auto-launching at once.
+- **Auto-play** - Start the player by itself when a channel goes live (toggle the "A" button on each channel row, or right-click > Enable Auto-play). The "A" button in the toolbar pauses and resumes auto-play for all channels at once.
 - **Low latency** - `--twitch-low-latency`, `--kick-low-latency` for minimal delay
-- **Twitch Turbo** - Automatic browser auth-token extraction for ad-free viewing (enabled by default)
+- **Twitch Turbo** - Automatic browser auth-token extraction for ad-free viewing (enabled by default; needs a Twitch login)
 
 See [[Streamlink]] for detailed configuration.
 
@@ -144,6 +157,14 @@ Native multi-channel chat with full feature support.
 - **Pop-out tabs** - Detach any tab into standalone window
 - **Customizable colors** - Set tab colors via color picker
 - **Font size control** - Adjust for readability
+- **Tab menu** - Right-click a tab for Pop Out and Close Tab
+
+### Connection
+- **Automatic reconnect** - A dropped chat reconnects by itself, waiting a little longer after each failed attempt (up to a minute between tries), and keeps trying
+- **Dead-connection detection** - A connection that went silent (after suspend, or a network change) is checked and replaced
+- **Reconnect now** - A button next to the countdown skips the wait
+- **Failed sends are reported** - A message that could not be sent (not connected, rejected by slow mode, and so on) is shown in the banner above the input instead of disappearing
+- **Log in from chat** - The "Not logged in" banner has a **Log in...** link that opens Preferences > Accounts
 
 ### Emotes & Badges
 - **Platform emotes** - Twitch native emotes; Kick emotes parsed inline from chat messages
@@ -207,10 +228,10 @@ Native multi-channel chat with full feature support.
 - **Configurable** - Enable/disable, choose format, set history line count in Preferences > Chat
 
 ### Authentication
-- **Twitch OAuth** - Login to send messages
+- **Twitch OAuth** - Log in to send messages
 - **Kick OAuth 2.1 + PKCE** - Secure login for Kick chat
-- **YouTube Google sign-in** - Sign in to Google directly in-app; persistent session across restarts
-- **Chaturbate sign-in** - Sign in via embedded browser; session cookies persist across restarts
+- **YouTube Google login** - Log in to Google directly in-app; persistent session across restarts
+- **Chaturbate login** - Log in via embedded browser; session cookies persist across restarts
 
 See [[Chat]] for full documentation.
 
@@ -229,15 +250,19 @@ Alternative to built-in chat - open in your browser.
 
 ## Import Follows
 
-Import your followed channels from Twitch or Chaturbate.
+Import your followed channels from Twitch, YouTube or Chaturbate.
 
 **Twitch:**
-1. Login to Twitch in Preferences > Accounts
+1. Log in to Twitch in Preferences > Accounts
 2. Click "Import Follows"
 3. All followed channels are added automatically
 
+**YouTube:**
+1. Log in to YouTube in Preferences > Accounts
+2. Click "Import Subscriptions"
+
 **Chaturbate:**
-1. Sign in to Chaturbate in Preferences > Accounts
+1. Log in to Chaturbate in Preferences > Accounts
 2. Click "Import Follows"
 3. Followed channels are imported from your account
 
@@ -247,8 +272,10 @@ Import your followed channels from Twitch or Chaturbate.
 
 Backup and restore your channels and settings.
 
-- **Export** - Save channels and settings to JSON file
-- **Import** - Restore from backup
+- **Export** - Save channels and settings to JSON file (login tokens and cookies are never exported)
+- **Import** - Restore from backup; when the file contains settings, you choose between importing the channels only or the channels and the settings
+- **Safe to share** - Logins, program paths and arguments, folders and window positions are never taken from an imported file, and imported channels are never set to auto-play, so a channel list someone shares with you cannot change what runs on your computer
+- **Import summary** - A message says how many channels were added, how many were already in your list, and what was left out
 - **Version tracking** - Includes app version for compatibility
 - **Human-readable** - JSON format for easy inspection
 
@@ -279,10 +306,17 @@ Search channels by name:
 Sort channel list by:
 - Name (alphabetical)
 - Viewers (highest first)
-- Playing status (currently playing first)
+- Playing (currently playing first)
+- Last Seen (offline channels by most recently live)
+- Time Live (longest-running streams first)
 
 ### Hide Offline
-Toggle to show only live streams.
+Toggle to show only live streams (View > Hide Offline).
+
+### Empty List Messages
+When no channel is listed, the window says why and offers the way out:
+- With no channels at all: **Add a Channel...** and **Import Followed Channels...** buttons
+- With filters hiding everything: the active filters are named, with a **Clear Filters** button (or **Show Offline Channels** when only Hide Offline is on)
 
 ---
 
@@ -300,11 +334,18 @@ Know when offline channels were last live.
 
 Bulk operations on multiple channels.
 
-- Enter selection mode from toolbar
-- Select multiple channels (Shift+click for range selection)
-- Trash bin for soft-delete with restore
-- Delete selected channels in bulk
-- Exit selection mode when done
+- Enter Selection Mode from the toolbar, Edit > Selection Mode, or Ctrl+A
+- Tick multiple channels (Shift+click for range selection)
+- **Move to Trash** moves the ticked channels to the trash in one step (asks first)
+- Leave Selection Mode with Cancel or Escape
+
+### Trash Bin
+
+Removing a channel moves it to the trash, where it can be restored.
+
+- **Move to Trash...** in a channel's right-click menu, or the **Delete** key
+- **View > Trash Bin...** lists trashed channels with **Restore Selected**, **Delete Permanently** and **Empty Trash**
+- Only **Delete Permanently** and **Empty Trash** remove a channel for good, and both ask first
 
 ---
 
@@ -314,20 +355,21 @@ Customize the look and feel with built-in and custom themes.
 
 ### Built-in Themes
 
-6 built-in themes are available:
+7 built-in themes are available:
 
 | Theme | Description |
 |-------|-------------|
 | **Dark** | Default dark theme |
 | **Light** | Light theme |
 | **High Contrast** | High contrast for accessibility |
-| **Nord** | Nord color palette |
+| **Nord Dark** | Nord color palette |
 | **Monokai** | Monokai color scheme |
-| **Solarized** | Solarized dark |
+| **Solarized Dark** | Solarized dark |
+| **Obsidian Mono** | Near-monochrome dark theme |
 
-### Quick Theme Cycling
+### Quick Theme Switching
 
-Click the theme button in the toolbar to cycle through all built-in themes.
+Pick any built-in or custom theme from **View > Theme**.
 
 ### Theme Editor
 
@@ -338,6 +380,7 @@ Open **Preferences > Appearance** to access the full theme editor:
 - Live preview as you edit
 - Save custom themes
 - Import/export themes as JSON files
+- Unsaved edits are marked, and the editor asks whether to save or discard them before you switch themes, import one, or close Preferences
 
 ### Stream List Alternating Row Colors
 
@@ -357,6 +400,8 @@ Choose your preferred layout density.
 | **Compact 3** | Maximum density, minimal spacing |
 
 All UI elements (buttons, icons, toolbar) scale appropriately with each style.
+
+Switch styles with the row density button at the right end of the menu bar, or with **Row density** in Preferences > General.
 
 ---
 
@@ -394,3 +439,21 @@ Keep the app windows above all other windows.
 - **Cross-desktop fallback** - Uses Qt `WindowStaysOnTopHint` on other desktop environments
 - **Persistent** - Both settings are saved and restored on next launch
 - **Export/import** - Included in config export/import
+
+---
+
+## Built-in Help
+
+- **Help > Keyboard Shortcuts...** - Every shortcut in one list
+- **Help > Open Wiki** - Opens this wiki in your browser
+- **Tooltips** - Icon-only buttons explain what they do, and follow their state (play/stop, favorite on/off)
+- **Disabled settings say why** - In Preferences, a setting that cannot have an effect is greyed out with a line explaining what it needs
+
+---
+
+## Reliability
+
+- **Failed checks don't flip channels offline** - If a platform cannot be reached, a live channel stays shown as live until three checks in a row have failed, and the status bar says which platform could not be updated
+- **Platforms update independently** - Each platform's results appear as soon as it answers, so a slow platform delays only its own channels
+- **Safe saving** - The channel list, trash and settings are written so that a crash cannot leave a half-written file. A file that cannot be read is kept as a `.corrupt-<time>` copy instead of being overwritten
+- **Links** - Only `http` and `https` links from chat, titles and bios are opened

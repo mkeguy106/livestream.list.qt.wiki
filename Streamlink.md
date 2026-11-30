@@ -62,15 +62,17 @@ The `LaunchMethod` setting lets you choose between Streamlink (better ad-blockin
 
 ## Configuration
 
-Configure Streamlink in **Preferences > Playback**.
+Configure Streamlink in **Preferences > Playback**. Changes apply the next time you play a stream.
 
-### Streamlink Path
+### Streamlink Location
 
 Default: `streamlink`
 
-If Streamlink isn't in your PATH, specify the full path:
+If Streamlink isn't in your PATH, specify the full path in **Streamlink location** (or pick it with **Browse...**):
 - `/usr/bin/streamlink`
 - `~/.local/bin/streamlink`
+
+A line under the field shows "Found: ..." with the path that will be used, or "Not found" if the program is missing. The Flatpak build cannot make this check (Streamlink runs on the host system there), so it shows neither the line nor the Browse button.
 
 ### Streamlink Arguments
 
@@ -92,13 +94,13 @@ Default mpv low-latency arguments are applied automatically when using Streamlin
 
 ### Show Console Output
 
-When enabled, a window displaying the streamlink/yt-dlp console output opens alongside each stream. Shows connection info, stream metadata, errors, and exit codes. Useful for debugging playback issues.
+When enabled, a window titled "Player output — <channel>" opens alongside each stream and displays the streamlink/yt-dlp console output. Shows connection info, stream metadata, errors, and exit codes. Useful for debugging playback issues.
 
 Default: **Disabled**
 
 ### Auto-close Console
 
-When enabled, the console window automatically closes when the streamlink/yt-dlp process exits (e.g., when you close the video player). Disable this if you want to review the output after the stream ends.
+When enabled, the console window automatically closes when the streamlink/yt-dlp process exits (e.g., when you close the video player). Disable this if you want to review the output after the stream ends. The option is greyed out while the console is off.
 
 Default: **Enabled**
 
@@ -106,10 +108,12 @@ Default: **Enabled**
 
 Default: `mpv`
 
-Choose your video player:
+Choose your video player in **Player location**:
 - `mpv` (recommended)
 - `vlc`
 - Any other player that accepts stream URLs
+
+If the field is left empty, Streamlink picks a player itself and yt-dlp launches use mpv.
 
 ### Player Arguments
 
@@ -136,6 +140,10 @@ When you double-click a live stream:
 
 Click the stop button to close playback.
 
+Before launching, the app checks that the programs it needs exist. If Streamlink or the player is missing, nothing is launched and a **Can't Start Playback** message says which program was not found and where it was looked for.
+
+A channel shown as offline can still be played: the app asks first ("Channel Shown as Offline"), and **Play Anyway** launches it. This is useful when a channel went live after the last refresh.
+
 ---
 
 ## YouTube Default: yt-dlp
@@ -153,22 +161,22 @@ yt-dlp is bundled in the Flatpak and automatically installed with `pip install -
 
 ## Troubleshooting
 
-### "Streamlink not found"
+### "Can't Start Playback": Streamlink was not found
 
-**Symptom:** Error when launching stream.
+**Symptom:** A "Can't Start Playback" message when launching a stream, naming Streamlink.
 
 **Solution:**
 1. Verify Streamlink is installed: `which streamlink`
-2. If not in PATH, set full path in Preferences > Streamlink > Streamlink Path
+2. If not in PATH, click **Open Playback Preferences** in the message and set the full path in **Streamlink location**
 3. Flatpak users: ensure Streamlink is installed on your host system (not in a container)
 
-### "Player not found"
+### "Can't Start Playback": the video player was not found
 
-**Symptom:** Streamlink runs but player doesn't open.
+**Symptom:** A "Can't Start Playback" message when launching a stream, naming the video player.
 
 **Solution:**
 1. Verify player is installed: `which mpv` or `which vlc`
-2. Set full path in Preferences > Streamlink > Player
+2. Set full path in Preferences > Playback > Player location
 3. Try a different player
 
 ### Stream doesn't start
@@ -197,7 +205,7 @@ pip install -U yt-dlp
 
 Streamlink 7.6+ has **mandatory ad segment filtering** — the `--twitch-disable-ads` flag was removed. You may see "Will skip ad segments" in the console output; this is normal and cannot be disabled.
 
-**Twitch Turbo subscribers:** Turbo support is enabled by default. When you login to Twitch in Preferences > Accounts, the app automatically extracts your browser's `auth-token` cookie and passes it to streamlink for ad-free viewing.
+**Twitch Turbo subscribers:** Turbo support is enabled by default. When you log in to Twitch in Preferences > Accounts, the app automatically extracts your browser's `auth-token` cookie and passes it to streamlink for ad-free viewing.
 
 ---
 
@@ -207,23 +215,23 @@ If you have a [Twitch Turbo](https://www.twitch.tv/turbo) subscription, the app 
 
 ### Setup
 
-1. Login to Twitch in **Preferences > Accounts** (uses the same browser where you're logged into Twitch)
+1. Log in to Twitch in **Preferences > Accounts** (uses the same browser where you're logged into Twitch)
 2. The app automatically extracts the `auth-token` cookie from your browser
 3. Launch any Twitch stream — it will use your authenticated token
 
-The setting "Include Twitch OAuth for Turbo/subscriber benefits" is enabled by default in **Preferences > Playback**.
+The setting "Use my Twitch login to skip ads" is enabled by default in **Preferences > Playback**. It needs Twitch Turbo or a subscription to the channel, and is greyed out until you are logged in to Twitch.
 
 ### How It Works
 
-When you login to Twitch, the app reads the `auth-token` cookie from your browser's cookie database (Chrome, Firefox, Brave, etc.). On stream launch, it passes `--twitch-api-header Authorization=OAuth <token>` to streamlink, authenticating you with Twitch's API so the stream is served without ads.
+When you log in to Twitch, the app reads the `auth-token` cookie from your browser's cookie database (Chrome, Firefox, Brave, etc.). On stream launch, it passes `--twitch-api-header Authorization=OAuth <token>` to streamlink, authenticating you with Twitch's API so the stream is served without ads.
 
-The token is stored securely in your system keyring (GNOME Keyring, KWallet).
+The token is stored securely in your system keyring (GNOME Keyring, KWallet). It is replaced by `***` wherever the app writes a launch command to its log.
 
 ### Troubleshooting
 
 If authentication fails, the app will show a dialog within a few seconds offering to **disable Turbo and retry** the stream. Common causes:
 
-- **Token expired** — Re-login to Twitch in Preferences > Accounts (re-extracts the browser cookie)
+- **Token expired** — Log out and log in to Twitch again in Preferences > Accounts (re-extracts the browser cookie)
 - **No Turbo subscription** — The token will be rejected if your account doesn't have Turbo
 - **Different browser** — The app tries all detected browsers; make sure you're logged into Twitch in at least one
 - **Streamlink version** — Requires streamlink 5.0+ (uses `--twitch-api-header`)
@@ -256,9 +264,11 @@ Enable recording in **Preferences > Playback > Recording**:
 2. Select a save directory via **Browse...**
 3. Launch any stream — a `.ts` file is automatically saved to the directory
 
+Recording needs a folder that exists. Until one is chosen, a line under the field says "Choose a folder to enable recording." and nothing is recorded.
+
 Filenames are generated as `ChannelName_YYYY-MM-DD_HH-MM-SS.ts`. The `.ts` (MPEG-TS) format handles interrupted recordings gracefully — if you close the stream mid-recording, the file plays up to that point.
 
-Recording only applies to streams launched via Streamlink (not yt-dlp).
+Recording only applies to streams launched via Streamlink (not yt-dlp). The Recording section names the platforms currently set to yt-dlp, which will not be recorded.
 
 To record manually via CLI instead:
 ```

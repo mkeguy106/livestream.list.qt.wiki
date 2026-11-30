@@ -38,6 +38,36 @@ This page documents current limitations and platform-specific issues.
 
 ---
 
+## Chaturbate Rooms You Don't Follow Update More Slowly
+
+**Issue:** While you are logged in to Chaturbate, a room in your list that your Chaturbate account does not follow can take up to 5 minutes to show as live.
+
+**Cause:** Chaturbate's followed-rooms list covers only the rooms the account follows, and is only used with a real login. Every other room has to be asked about with a request of its own, so one that was offline is asked about again at most every 5 minutes rather than on every refresh.
+
+**Workaround:** Follow the room on Chaturbate (channels imported with Import Follows are already covered), or press **F5** after the 5 minutes have passed.
+
+---
+
+## Offline Status Can Lag During Connection Problems
+
+**Issue:** When a platform cannot be reached, channels that were live stay shown as live for up to three refreshes before they are shown as offline.
+
+**Cause:** This is deliberate. A failed check says nothing about whether the channel is still live, and treating it as "offline" made every channel flip offline and back, with repeated notifications, after each network hiccup.
+
+**How to tell:** The status bar shows "Could not update ... Showing last known status." while checks are failing.
+
+---
+
+## Notification "Watch" Button Depends on the Backend
+
+**Issue:** The **Watch** button on "now live" notifications is only present when the notification is sent via D-Bus. Notifications sent with `notify-send` have no buttons.
+
+**Cause:** With **Send notifications via** set to **Auto** (Preferences > General), `notify-send` is used whenever it is installed.
+
+**Workaround:** Set **Send notifications via** to **D-Bus**.
+
+---
+
 ## Kick Rate Limiting
 
 **Issue:** Kick's API may rate-limit requests when checking many channels.
@@ -59,7 +89,7 @@ This page documents current limitations and platform-specific issues.
 
 **Symptoms:**
 - Tray icon doesn't appear
-- "Run in background" doesn't work
+- "Keep running (minimized) when the window is closed" is disabled in Preferences > General, and closing the window quits the app
 
 **Solution:** Install the [AppIndicator extension](https://extensions.gnome.org/extension/615/appindicator-support/):
 
@@ -106,6 +136,7 @@ Sizes are still remembered everywhere — only position is affected.
 | YouTube cookie import | Not available | Manual cookie entry |
 | Browser data access | Blocked | Use browser extensions to export cookies |
 | Streamlink | Host system | Install Streamlink on host, not in Flatpak |
+| "Found / Not found" check and Browse button in Preferences > Playback | Not shown | Programs run on the host, which the sandbox cannot search. A missing program is still reported when you play a stream |
 
 The Flatpak uses `flatpak-spawn --host` to access host system programs like Streamlink, browsers, and KWin D-Bus (for Always on Top on KDE Plasma).
 
@@ -119,7 +150,7 @@ The Flatpak uses `flatpak-spawn --host` to access host system programs like Stre
 
 **Workaround:**
 1. Open **Preferences > Chat**
-2. Reduce **Max messages** setting (e.g., 500 or 1000)
+2. Reduce the **Messages kept per chat** setting (e.g., 500 or 1000)
 3. Older messages are automatically removed
 
 ---

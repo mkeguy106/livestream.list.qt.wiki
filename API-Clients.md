@@ -34,7 +34,7 @@ Used for public data without authentication:
 - Get stream information
 - Get viewer counts
 
-**Key advantage:** Works without user login, enabling live detection for all users.
+**Key advantage:** Works without user login, enabling live detection for all users. The monitor asks each client `ready_for_status()` before a refresh, and the Twitch client always answers `True`: an expired Twitch login must never make every Twitch channel show as offline. Do not gate status lookups on `is_authorized()`.
 
 ### Batched Queries
 
@@ -80,7 +80,7 @@ On channel join, recent chat history is loaded from the third-party robotty.de A
 GET https://recent-messages.robotty.de/api/v2/recent-messages/{channel}?limit=50
 ```
 
-Messages are parsed through the same IRC handler as live messages.
+Messages are parsed through the same IRC handler as live messages. Because the service is a third party, its lines are filtered first: only `PRIVMSG` lines for the joined channel are kept, and `pinned-chat-*` tags are dropped.
 
 ---
 
@@ -139,9 +139,12 @@ created = data["created_at"]  # Don't use for duration
 ### Chat: Pusher WebSocket
 
 Reading chat uses Pusher protocol:
-- Connection: `wss://ws-us2.pusher.com`
+- Connection: `wss://ws-{cluster}.pusher.com/app/{key}`
+- The app key and cluster are fetched at connect time from Kick's realtime descriptor (`POST https://web.kick.com/api/v1/realtime/connection`, accepting only the `pusher` provider). `PUSHER_APP_KEY` / `PUSHER_CLUSTER` in `chat/connections/kick.py` are the fallback.
 - Subscribe to channel-specific chat room
 - Receives all chat events in real-time
+- Any first frame other than `pusher:connection_established` is logged as a handshake failure (Pusher answers a retired key with `pusher:error` 4001)
+- The channel info is fetched once per connection even when a chatroom id is passed in: it is the only source of the broadcaster's user id, without which nothing can be sent
 
 ### Sending Messages: Public API
 
@@ -149,6 +152,7 @@ Sending requires OAuth authentication:
 - Endpoint: `POST https://api.kick.com/public/v1/chat`
 - OAuth 2.1 + PKCE flow
 - Requires `chat:write` and `user:read` scopes
+- A reply names its parent in the `reply_to_message_id` field (a UUID string)
 
 ### OAuth Details
 
@@ -164,6 +168,10 @@ SCOPES = ["chat:write", "user:read"]
 ```
 
 **Note:** Kick echoes your sent messages back via WebSocket, unlike Twitch. Don't implement local echo.
+
+**Token refresh:** Every Kick chat has its own thread, and they all find the token expired together after a sleep. Kick replaces the refresh token on use, so refreshes are serialised across connections by `_REFRESH_GUARD` in `chat/connections/kick.py`; a connection that waited takes the token the first one stored.
+
+**Callback server:** The local callback server (`api/oauth_server.py`) refuses a callback whose `state` is not the pending login's and keeps waiting, so a stale browser tab cannot cancel a login in progress.
 
 ---
 
@@ -187,13 +195,19 @@ GET https://chaturbate.com/api/ts/roomlist/room-list/?follow=true&limit=90&offse
 
 Returns all online followed rooms in a paginated response. Requires `sessionid` cookie from QWebEngine login. This is the primary monitoring method — typically 1-2 requests for all followed channels.
 
-**Fallback:** when the bulk API can't be used (not logged in, or the bulk request fails or times out), each channel is checked through the individual endpoint, 6 requests at a time. That takes ~2.5s for ~100 channels. Before v1.11.6 these checks ran one at a time with a 2s pause between them, about 4 minutes for 100 channels. Every platform's refresh waits for the slowest one, so the whole list stopped updating for that time.
+**The bulk list is only used with a real login.** Any visit to the site leaves anonymous cookies behind, and without a valid session the endpoint ignores `follow=true` and answers with every room on the site. So the bulk request is skipped unless a `sessionid` cookie is present, and a first page that contains `is_following: false` rows or reports a huge `total_count` (an expired session) is abandoned for the per-channel fallback.
+
+**Rooms the account does not follow.** The followed list says nothing about a room the logged-in account does not follow (for example one added by URL). Channels not known to be followed (not imported from the follow list, and not yet seen in it this session) are checked through the individual endpoint. One that answers plainly offline is asked again at most every `UNFOLLOWED_RECHECK_SECONDS` (5 minutes, at a random point in the second half of that window); anything else (live, a private show, a failed request) is asked about again on the next refresh.
+
+**Private shows.** The bulk API reports private rooms as online, so live channels are verified through the individual endpoint's `room_status` during the refresh.
+
+**Fallback:** when the bulk API can't be used (not logged in, or the bulk request fails or times out), each channel is checked through the individual endpoint, `INDIVIDUAL_CONCURRENCY` (6) requests at a time. That takes ~2.5s for ~100 channels. Before v1.11.6 these checks ran one at a time with a 2s pause between them, about 4 minutes for 100 channels, and the whole list stopped updating for that time. Never add fixed sleeps to a platform's refresh path.
 
 ### Authentication
 
 No OAuth. Django session/cookie-based. Session cookies are obtained via QWebEngine login in Preferences > Accounts. The shared `QWebEngineProfile` ("chaturbate_chat") persists cookies to disk.
 
-**Cookie management pitfall:** QWebEngine fires `cookieRemoved` then `cookieAdded` when rotating cookies. The `_on_cookie_removed` handler must NOT remove from `_tracked_cookies` to prevent the API client from losing the `sessionid` cookie between refresh cycles.
+**Cookie management pitfall:** QWebEngine fires `cookieRemoved` then `cookieAdded` when rotating cookies. `CookieTracker` (`gui/chat/youtube_web_chat.py`, shared by the YouTube and Chaturbate web profiles) only honours a removal after a 5 second grace period, so rotation never drops the session while a real logout or expiry still does. Cookies are keyed by (domain, name) and matched by exact host or dot-suffix, never by substring.
 
 ### Chat: WebSocket
 
@@ -218,17 +232,20 @@ Chaturbate URLs work with yt-dlp out of the box. Default launch method is yt-dlp
 
 ## Base Client
 
-All API clients inherit from `BaseAPIClient` (`api/base.py`):
+All API clients inherit from `BaseApiClient` (`api/base.py`):
 
 ```python
-class BaseAPIClient(ABC):
+class BaseApiClient(ABC):
     @abstractmethod
-    async def get_channel_info(self, channel_id: str) -> Optional[Channel]:
-        pass
+    async def get_channel_info(self, channel_id: str) -> Channel | None: ...
 
     @abstractmethod
-    async def get_livestream(self, channel: Channel) -> Optional[Livestream]:
-        pass
+    async def get_livestream(self, channel: Channel) -> Livestream: ...
+
+    @abstractmethod
+    async def get_livestreams(self, channels: list[Channel]) -> list[Livestream]: ...
+
+    async def ready_for_status(self) -> bool: ...
 ```
 
 ### Retry Logic
@@ -237,18 +254,30 @@ Base client provides retry with exponential backoff:
 - Max retries: 3
 - Backoff factor: 2
 - Handles transient network errors
+- Retries are for one flaky request, not for a platform that is down: after `RETRY_EXHAUSTED_LIMIT` (3) operations in a row have used up every retry, later ones get a single attempt until something succeeds
 
 ### Session Management
 
-Sessions are created lazily and must be reset when switching event loops:
+Each client keeps **one aiohttp session per event loop**. The clients are shared by every `AsyncWorker` thread, each running its own loop, and a session only works on the loop that created it:
 
 ```python
 @property
-async def session(self):
-    if self._session is None:
-        self._session = aiohttp.ClientSession()
-    return self._session
+def session(self) -> aiohttp.ClientSession:
+    loop = asyncio.get_running_loop()
+    with self._sessions_lock:
+        entry = self._loop_sessions.get(loop)
+        if entry is not None and not entry[1].closed:
+            return entry[1]
+        session = aiohttp.ClientSession(...)
+        self._loop_sessions[loop] = (threading.get_ident(), session)
+        return session
 ```
+
+`reset_session()` forgets only the sessions created on the calling thread (plus any whose loop has since been closed), and `close()` closes only the running loop's session, so one worker can never break another worker's requests.
+
+### Refresh
+
+`StreamMonitor.refresh()` queries every platform concurrently and applies each platform's results as soon as it answers, so a slow platform delays only itself. Each platform has a generous deadline (`platform_deadline()`: 120s, or 0.5s per channel if larger) as a backstop against hangs.
 
 ---
 
@@ -285,6 +314,8 @@ except aiohttp.ClientError as e:
     return None
 ```
 
+**A status lookup that could not ask must say so.** `get_livestream()` / `get_livestreams()` return a `Livestream` with `error_message` set (use `describe_error()` from `api/base.py`, which is never empty) when the platform could not be asked, not a bare `live=False`. The monitor treats a result with an error as a failed poll: a live channel keeps its state and is shown offline only after `FAILED_POLL_OFFLINE_THRESHOLD` (3) failures in a row. A bare `live=False` would flip the channel offline at once and notify again when the next poll works.
+
 ### API Errors
 
 - 401: Token expired, trigger re-auth
@@ -300,7 +331,7 @@ To add support for a new streaming platform (see `api/chaturbate.py` for a recen
 
 1. Create client in `api/newplatform.py`
 2. Inherit from `BaseAPIClient`
-3. Implement `get_channel_info()` and `get_livestream()`
+3. Implement `get_channel_info()`, `get_livestream()` and `get_livestreams()`; give the platform its display name through `StreamPlatform.label`
 4. Add to `StreamPlatform` enum in `core/models.py`
 5. Register in `StreamMonitor._clients`
 6. Add platform color/icon in `gui/stream_list/stream_delegate.py` and `gui/theme.py`

@@ -44,7 +44,10 @@ ChatManager (QObject)
 ```python
 messages_received = Signal(str, list)    # channel_key, list[ChatMessage]
 chat_connected = Signal(str)             # channel_key
-chat_error = Signal(str, str)            # channel_key, error_message
+chat_disconnected = Signal(str)          # channel_key
+chat_reconnecting = Signal(str, float)   # channel_key, delay before the next attempt
+chat_reconnect_failed = Signal(str)      # channel_key, no further attempts
+chat_error = Signal(str, str)            # channel_key, error_message (connection or send)
 emote_cache_updated = Signal()           # emote pixmaps updated, repaint needed
 emote_map_updated = Signal(str)          # channel_key (or "" for all)
 whisper_received = Signal(str, object)   # platform, ChatMessage
@@ -83,10 +86,14 @@ Uses Pusher protocol for reading, REST API for sending.
 
 **Reading - Pusher WebSocket:**
 ```
-wss://ws-us2.pusher.com
+wss://ws-{cluster}.pusher.com/app/{key}
 ```
 
-Subscribe to: `chatrooms.{channel_id}.v2`
+The app key and cluster are fetched at connect time from Kick's realtime descriptor (`POST https://web.kick.com/api/v1/realtime/connection`, accepting only the `pusher` provider), with `PUSHER_APP_KEY`/`PUSHER_CLUSTER` as the fallback. Offered `centrifugo` as well, Kick hands back Centrifugo, which this client doesn't speak. Any first frame other than `pusher:connection_established` is logged as a handshake failure.
+
+Subscribe to: `chatrooms.{chatroom_id}.v2`
+
+The channel info is always fetched once per connection, even when a chatroom id is passed in: it is the only source of the broadcaster's user id, without which nothing can be sent.
 
 **Sending - Public API:**
 ```
@@ -103,7 +110,7 @@ YouTube chat uses an embedded QWebEngineView (`gui/chat/youtube_web_chat.py`) th
 
 **Architecture:**
 - Shared persistent `QWebEngineProfile` ("youtube_chat") stores cookies to disk automatically
-- `_tracked_cookies` dict is maintained by `cookieAdded`/`cookieRemoved` signal listeners for instant login status checks
+- `CookieTracker` follows the profile's `cookieAdded`/`cookieRemoved` signals (merged with what the profile's database already holds) for instant login status checks
 - `YouTubeWebChatWidget` embeds the QWebEngineView with title and socials banners above it (matching native ChatWidget banners)
 - Ctrl+scroll zoom is handled via an event filter on `focusProxy()` (installed after `loadFinished`) because Chromium's built-in zoom-out is broken
 
@@ -138,7 +145,7 @@ Chaturbate chat uses an embedded QWebEngineView (`gui/chat/chaturbate_web_chat.p
 
 **Architecture:**
 - Shared persistent `QWebEngineProfile` ("chaturbate_chat") stores cookies to disk (separate from YouTube's profile)
-- `_tracked_cookies` dict maintained by `cookieAdded` signal listener. The `cookieRemoved` handler is intentionally a no-op — QWebEngine fires remove+add when rotating cookies, and removing from `_tracked_cookies` would cause the bulk API to lose the `sessionid` cookie between refresh cycles
+- Cookies are tracked by `CookieTracker` (`gui/chat/youtube_web_chat.py`, shared by both web profiles). QWebEngine fires remove+add when rotating cookies, so a removal is only honoured after a 5 second grace period: rotation never drops the `sessionid` the bulk API needs, while a real logout or expiry still does. Cookies are keyed by (domain, name) and matched by exact host or dot-suffix, never by substring
 - DOM isolation via `_ISOLATE_CHAT_JS`: finds `#ChatTabContainer`, marks ancestors with `data-llqt-path`, hides everything else, makes chat fill the viewport
 - `MutationObserver` on `document.body` tags dynamically added elements with `data-llqt-popup` to prevent hiding
 - Native Qt overlay label covers the web view during loading to prevent flash of the full Chaturbate page
@@ -152,30 +159,45 @@ Chaturbate chat uses an embedded QWebEngineView (`gui/chat/chaturbate_web_chat.p
 
 **Authentication:** Users sign in via `_ChaturbateLoginWindow` (persistent top-level QWidget, same pattern as YouTube). Navigates to `https://chaturbate.com/auth/login/`, detects login completion when URL navigates to main page.
 
-**Cookie management:** Cookies from QWebEngine are used both for embedded chat and for the bulk API client (`api/chaturbate.py`). `get_chaturbate_cookie_string()` merges cookies from the SQLite database and the in-memory `_tracked_cookies` dict.
+**Cookie management:** Cookies from QWebEngine are used both for embedded chat and for the bulk API client (`api/chaturbate.py`). `get_chaturbate_cookie_string()` returns what `CookieTracker` holds: the profile's SQLite database merged with the changes seen in this run.
 
 ---
 
 ## ChatConnectionWorker
 
-`QThread` wrapper that runs connection's async operations:
+`QThread` wrapper (`chat/workers.py`) that runs a connection's async operations and reconnects it:
 
 ```python
 class ChatConnectionWorker(QThread):
-    def __init__(self, connection, parent=None):
+    reconnecting = Signal(float)   # delay in seconds before next attempt
+    reconnect_failed = Signal()    # gave up: no further attempts will be made
+
+    def __init__(self, connection, channel_id, parent=None, **kwargs):
         super().__init__(parent)
         self.connection = connection
+        self.channel_id = channel_id
 
     def run(self):
-        loop = asyncio.new_event_loop()
-        asyncio.set_event_loop(loop)
+        self._loop = asyncio.new_event_loop()
+        asyncio.set_event_loop(self._loop)
         try:
-            loop.run_until_complete(self.connection.run())
+            self._loop.run_until_complete(self._run_with_reconnect())
         finally:
-            loop.close()
+            self._loop.close()
 ```
 
 Each connection runs in its own thread with its own event loop.
+
+### Connection Health
+
+Neither Twitch IRC nor Pusher tells the client when a socket has silently died (suspend/resume, network switch).
+
+- **Keepalive.** After `KEEPALIVE_IDLE` (60s) of silence the connection pings the server and treats no reply within `KEEPALIVE_PONG_TIMEOUT` (15s) as a dead socket (`BaseChatConnection._next_frame`).
+- **Reconnect.** `ChatConnectionWorker` reconnects with exponential backoff (starting at 1s, doubling, capped at 60s, with jitter) and never gives up on its own. `reconnect_failed` only fires when the connection itself rules out retrying. The attempt counter starts over whenever a connection was established.
+- **Reconnect now.** `request_immediate_reconnect()` wakes the backoff sleep; the chat widget's "Reconnect now" button calls it through the manager.
+- **Failed sends.** A send that cannot go out (not connected, token dropped, a rejection NOTICE such as slow mode) is reported through `chat_error`, and the Twitch local echo is shown only after the write succeeded.
+- **Widget side.** `ChatWidget` shows the status line (`set_disconnected`, `set_reconnecting`, `set_reconnect_failed`). Errors in the banner above the input time out after `ERROR_BANNER_DURATION_MS` and are cleared on reconnect or when a message of ours goes out; only the "not connected" notice stays until the chat is back. The manager batches messages, so the last batch before a drop can reach the widget after `disconnected`: `add_messages` only hides the connection status while not disconnected.
+- **Quit.** `ChatManager.disconnect_all()` stops and waits for every thread parented to the manager, against one shared deadline. A `QThread` still running when its parent is destroyed aborts the process.
 
 ---
 
@@ -193,7 +215,11 @@ Custom `QStyledItemDelegate` that renders:
 
 ### Stream Title Banner
 
-The title banner shows stream title, viewer count, uptime, and category/game. The category is a clickable link for Twitch and Kick (opens category page in browser). `ClickableTitleLabel` uses `QTextDocument.documentLayout().anchorAt()` for link hit-testing because Qt's `linkActivated` signal doesn't fire reliably for `<a>` tags after `<br>` or inside styled `<span>` elements. Links open via `webbrowser.open()` on a daemon thread to avoid blocking the UI.
+The title banner shows stream title, viewer count, uptime, and category/game. The category is a clickable link for Twitch and Kick (opens category page in browser). `ClickableTitleLabel` uses `QTextDocument.documentLayout().anchorAt()` for link hit-testing because Qt's `linkActivated` signal doesn't fire reliably for `<a>` tags after `<br>` or inside styled `<span>` elements. Links open via `open_url()` (`core/urls.py`), which accepts only http(s) and launches the browser on a daemon thread to avoid blocking the UI.
+
+### Untrusted Text
+
+Everything shown in chat comes from strangers: message text, display names, titles, bios, emote names, social links. None of it may reach a `QLabel` or tooltip as rich text. Use `gui/safe_text.py` (`escape()`, `plain_tooltip()`, `safe_link()`, `set_plain_text()`) and never a bare `setText`/`setToolTip` with text from the network. See [[Architecture#untrusted-text-and-urls]].
 
 ### Layout
 
@@ -204,6 +230,8 @@ The title banner shows stream title, viewer count, uptime, and category/game. Th
 The notebook icon is drawn inline (via QPainter) after platform badges when the user has an attached note. Hovering shows the note text as a tooltip.
 
 All elements are positioned manually using `QPainter` for precise control.
+
+All wrapping in the delegate goes through `_layout_words`, so paint, size hint and hit-testing cannot disagree. Row heights are cached per message and the cache key follows the display settings; `ChatWindow.relayout_all()` must be called when a display setting changes (Preferences reaches the chat window through `update_*` calls, not `settings_changed`).
 
 ---
 
@@ -241,6 +269,7 @@ Two-tier cache (memory LRU + disk) for emote images:
 - **`has_animation_data(key)`**: Returns `True` if the key has raw data on disk (needed for frame extraction)
 - **`request_animation_frames(key)`**: Queues frame extraction from raw data for animated emotes
 - **Stale-while-revalidate**: User emotes are served from cache while being refreshed in the background
+- **Failed downloads recover**: a download blocked after repeated failures clears its pending mark and starts afresh when the 60s pause ends, and an undecodable cache file is deleted and fetched again, so an emote does not stay as text for the rest of the session after a network blip
 - **Optimized emote pipeline**: Emote images download concurrently (up to 10 at a time) with shared `aiohttp` sessions and connection pooling across provider API calls and image fetches. Disk cache stores raw bytes directly (no PNG re-encode), and `QImage` decoding happens off the main thread — only the final `QPixmap` conversion runs on the Qt main thread. Together these optimizations significantly reduce emote load times when joining channels.
 
 ### ImageSet / ImageRef (`chat/emotes/image.py`)
@@ -293,7 +322,7 @@ Uses the `@reply-parent-msg-id` IRC tag on PRIVMSG to identify the parent messag
 
 ### Kick
 
-Uses `metadata.original_message.id` for the parent message ID, and `reply_to_original_message_id` field in the `POST /public/v1/chat` API payload for sending replies.
+Uses `metadata.original_message.id` for the parent message ID, and the `reply_to_message_id` field (a UUID string) in the `POST /public/v1/chat` API payload for sending replies.
 
 ### Rendering
 
@@ -351,9 +380,9 @@ Clicking the reply context opens a `ConversationDialog` showing the full @mentio
 ### Autocorrect Flow
 
 1. During `_run_check()`, each misspelled word is checked for "past" status (text after word starts with space + alpha char — meaning the user has moved on to the next word)
-2. For past words, `get_confident_correction()` is called
-3. **Confidence rule**: correct if an apostrophe expansion matches (dont→don't), only 1 suggestion exists, or the top suggestion is within Damerau-Levenshtein distance 1 (covers transpositions like teh→the)
-4. Confident corrections are applied via `setText()` with `blockSignals(True)` to prevent infinite recursion
+2. For past words, `get_confident_correction()` is called (the decision itself is the pure `choose_confident_correction(word, suggestions)`, which unit-tests without a backend). Words the caret is currently inside are skipped (`caret_inside`)
+3. **Confidence rule**: correct if an apostrophe expansion matches (dont→don't), only 1 suggestion exists, or the top suggestion is within Damerau-Levenshtein distance 1 (covers transpositions like teh→the), and only if the word is not capitalized (names) and the replacement is a single word. Apostrophe expansions are exempt from the capitalization rule
+4. Confident corrections are applied with `setSelection()` + `insert()`, not `setText()`, so they go through the undo stack and Ctrl+Z reverts them. Python offsets are code points and Qt offsets are UTF-16 units, so positions are converted with `core/text_offsets.py` (they differ once the text contains an emoji)
 5. Corrections are applied end-to-start to preserve earlier character positions
 6. Case is preserved: all-caps stays all-caps, title-case stays title-case
 7. Corrected words get a green straight underline for 3 seconds (via `_green_timer`)
@@ -440,7 +469,7 @@ Badges appear before username, rendered as small inline images.
 
 **Hover trigger:** User card appears on 400ms hover over a username (configurable via gear menu toggle "User Card on Hover"). Hovering a different username auto-closes the previous card.
 
-**Async fetch:** `_CardFetchThread` runs an event loop to fetch user info in parallel. For Twitch: createdAt, profileImageURL, bio, followers, followedAt via GraphQL, profile image bytes, and pronouns from pronouns.alejo.io. For YouTube: avatar, bio, subscriber count, join date, and country scraped from the channel's /about page.
+**Async fetch:** The card's fetches (`UserCardFetchWorker`) run off the GUI thread through `BackgroundCalls`, so closing the tab while one is still running is harmless. For Twitch: createdAt, profileImageURL, bio, followers, followedAt via GraphQL, profile image bytes, and pronouns from pronouns.alejo.io. For YouTube: avatar, bio, subscriber count, join date, and country scraped from the channel's /about page.
 
 ---
 
@@ -510,7 +539,8 @@ Third-party emotes (7TV, BTTV, FFZ) may not be downloaded when the picker first 
 
 `LinkPreviewCache` (`gui/chat/link_preview.py`) — provides page title tooltips on URL hover.
 
-- `LinkPreviewWorker` (QThread) fetches first 16KB of HTML, extracts `<title>` via regex
+- `fetch_title()` fetches the first 16KB of HTML and extracts `<title>` via regex. It refuses loopback, private and link-local addresses on every redirect hop, so a link in chat cannot make the app probe the local network
+- Fetches run through `BackgroundCalls`: daemon threads that nothing owns, with the result delivered by signal and dropped if the widget is gone. A `QThread` parented to a chat widget would abort the process when the tab closes mid-fetch
 - LRU cache of 200 entries, deduplicates in-flight requests
 - Shows "Loading..." while fetching, then "Page Title\ndomain.com"
 
@@ -525,7 +555,7 @@ Uses implicit flow:
 2. User authorizes
 3. Redirect to local OAuth server
 4. Extract token from URL fragment
-5. Store token in settings
+5. Store token (in the system keyring when available, see `core/credential_store.py`)
 
 ### Kick OAuth 2.1 + PKCE
 
@@ -537,7 +567,9 @@ Secure flow:
 5. Exchange code + verifier for token
 6. Store token (with refresh token) in settings
 
-**Auto-refresh:** When token expires (401 response), automatically refresh using refresh token.
+**Auto-refresh:** When token expires (401 response), automatically refresh using refresh token. Kick replaces the refresh token on use and every Kick chat runs on its own thread, so refreshes are serialised across connections by `_REFRESH_GUARD` in `chat/connections/kick.py`; a connection that waited takes the token the first one stored.
+
+**Callback server:** `api/oauth_server.py` refuses a callback whose `state` is not the pending login's and keeps waiting, so a stale browser tab cannot cancel a login.
 
 ### Chaturbate Session Cookies
 
@@ -686,6 +718,16 @@ Right-click a tab to pop it out into a standalone window:
 | Duplicate Kick messages | Local echo + server echo | Don't use local echo for Kick |
 | Wrong platform auth update | Handler applies to all widgets | Check widget's platform before updating |
 | High memory with busy chat | Message accumulation | Limit max messages in settings |
+| Crash or runaway memory when a message, bio or emote name arrives | Network text reached a `QLabel` or tooltip as rich text | Use `gui/safe_text.py`, never a bare `setText`/`setToolTip` |
+| `QThread: Destroyed while thread is still running` (exit 134) on closing a tab or quitting | A fetch thread was parented to a widget destroyed mid-run | `BackgroundCalls` for widget-scoped fetches; stop + wait for manager-owned threads in `disconnect_all()` |
+| Kick chat reconnects every ~1s with no error | Retired Pusher app key; the `pusher:error` frame was ignored | Key and cluster come from Kick's realtime descriptor; ask it for `pusher` only |
+| Autocorrect or a completer edits the wrong characters after an emoji | Code-point offsets passed to `QLineEdit.setSelection()` (UTF-16 units) | Convert with `core/text_offsets.py` at the Qt boundary |
+| Autocorrect cannot be undone | `QLineEdit.setText()` clears the undo stack | `setSelection()` + `insert()` |
+| Emote stays as text after a network blip | Download left marked pending after being blocked | Fixed in `EmoteCache`; a blocked download starts afresh after the 60s pause |
+| Rows clipped or overlapping after changing font size or timestamps | Cached row heights not invalidated | Call `ChatWindow.relayout_all()` when a display setting changes |
+| Reconnect status disappears while chat is still down | Last message batch arrives after `disconnected` | `add_messages` only hides the status while not disconnected |
+| Message history (Up/Down) stuck on one line | Recalled text opened a completer popup, which takes Up/Down first | `ChatInput._recall()` dismisses the completers |
+| Chaturbate session lost on cookie rotation | `cookieRemoved` then `cookieAdded` | `CookieTracker` honours a removal only after a 5 second grace period |
 
 ---
 

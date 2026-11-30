@@ -62,7 +62,10 @@ Streamlink and mpv are **not** included in the installer. Install them separatel
 
 - [Streamlink](https://streamlink.github.io/install.html) - Required for launching Twitch and Kick streams
 - [mpv](https://mpv.io/installation/) - Default video player
-- [yt-dlp](https://github.com/yt-dlp/yt-dlp) - Required for YouTube stream detection and playback
+
+yt-dlp (used for YouTube stream detection and playback) is bundled with the installer.
+
+If Streamlink or the player cannot be found when you play a stream, the app shows a "Can't Start Playback" message naming the missing program. Preferences > Playback shows under each location field whether the program was found.
 
 ### Uninstall
 

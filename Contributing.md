@@ -59,7 +59,7 @@ pip install -e ".[dev]"
 - `IS_LINUX` - True on Linux
 - `IS_FLATPAK` - True when running inside Flatpak
 
-When adding platform-specific code, use these constants rather than checking `sys.platform` directly.
+When adding platform-specific code, use these constants rather than checking `sys.platform` directly. The exception is a guard around Windows-only modules such as `winreg` or `winsound`: write `sys.platform == "win32"` there, because mypy narrows on `sys.platform` but does not understand custom constants.
 
 ### Building Windows Installer
 
@@ -122,6 +122,8 @@ ruff format src/
 mypy src/
 ```
 
+Strict mode is enabled and CI blocks on errors. Run mypy from the venv (`pip install -e ".[dev]"`), or it reports false `import-not-found` errors for PySide6, aiohttp and keyring.
+
 ---
 
 ## Testing
@@ -142,15 +144,23 @@ pytest tests/test_file.py::test_name -v
 
 pytest uses `asyncio_mode = "auto"` - no `@pytest.mark.asyncio` decorator needed.
 
+### Widget Tests
+
+- Widget tests run offscreen (`QT_QPA_PLATFORM=offscreen`).
+- `tests/conftest.py` collects garbage between tests. A widget a test showed and dropped is otherwise freed whenever the cyclic collector next runs, and if that happens while Qt is painting during a later test, the process segfaults in `QPainter`.
+- **Tests that can reach a browser, a player or a notification must stub the launcher.** A test that reaches a link click or an "open in browser" path must stub `webbrowser.open` and `core.urls._open`, or it opens real browser tabs on the machine running the tests.
+- `tests/test_ux_main_window.py` and `tests/test_ux_chat_window.py` pin the keyboard shortcuts. Do not reassign an existing shortcut.
+- `tests/test_theme_contrast.py` checks that every built-in theme's accent has a readable text color.
+- `tests/test_pyside_refcounts.py` guards the PySide6 pin (see Known Pitfalls); it only runs on Python older than 3.12.
+
 ---
 
 ## Project Structure
 
 ```
 src/livestream_list/
-├── __init__.py
-├── __main__.py              # Entry point
-├── __version__.py           # Version string
+├── __init__.py              # __version__ (read from package metadata)
+├── main.py                  # Entry point
 ├── api/                     # Platform API clients
 │   ├── base.py
 │   ├── twitch.py
@@ -161,6 +171,8 @@ src/livestream_list/
 ├── chat/                    # Chat system
 │   ├── manager.py
 │   ├── models.py
+│   ├── workers.py           # ChatConnectionWorker (reconnect loop), fetch workers
+│   ├── chat_log_store.py    # Per-channel chat logging
 │   ├── whisper_store.py     # Whisper conversation persistence
 │   ├── auth/
 │   ├── connections/
@@ -173,16 +185,25 @@ src/livestream_list/
 │   ├── monitor.py
 │   ├── settings.py
 │   ├── chat.py
-│   ├── streamlink.py
+│   ├── streamlink.py        # Launcher, preflight(), redact_command()
 │   ├── credential_store.py  # Secure credential storage
+│   ├── single_instance.py   # Single-instance guard
+│   ├── theme_data.py        # Theme definitions and theme file I/O
+│   ├── urls.py              # is_web_url(), open_url(): the only way to open a URL
+│   ├── text_offsets.py      # Python code-point <-> Qt UTF-16 offsets
 │   └── autostart.py         # Launch on startup (XDG autostart)
 ├── gui/                     # UI components
 │   ├── app.py
 │   ├── main_window.py
 │   ├── tray.py
 │   ├── theme.py             # App theme/styling
+│   ├── safe_text.py         # Showing network text without Qt parsing it as markup
+│   ├── kwin_placement.py    # Window position on KDE Wayland
+│   ├── streamlink_console.py  # "Player output" window
 │   ├── dialogs/
-│   │   ├── preferences.py
+│   │   ├── preferences/     # dialog.py + one module per tab, form_utils.py
+│   │   ├── themed.py        # Theme-following colors for dialogs
+│   │   ├── theme_editor.py
 │   │   ├── add_channel.py
 │   │   ├── about.py
 │   │   ├── export.py
@@ -204,6 +225,8 @@ src/livestream_list/
 │       ├── mention_completer.py
 │       ├── spell_completer.py
 │       ├── search_mixin.py
+│       ├── link_preview.py       # BackgroundCalls + safe link-title fetcher
+│       ├── user_card.py
 │       └── user_popup.py
 └── notifications/
     └── notifier.py
@@ -221,13 +244,42 @@ src/livestream_list/
 
 - **Always pass `parent=self`** to AsyncWorker
 - **Use Qt Signals** for cross-thread communication
-- **Call `monitor.reset_all_sessions()`** when switching event loops
+- **Call `monitor.reset_all_sessions()`** when switching event loops (it only touches the calling thread's sessions)
+- **Use `worker.on_thread_finished(callback)`** to act once a worker's thread has really ended; `AsyncWorker.finished` fires while the thread is still running
+- **Never parent a short-lived fetch thread to a widget that can be closed while it runs.** Use `BackgroundCalls` (`gui/chat/link_preview.py`)
+
+See [[Architecture#threading-model-critical]] for the full rules.
+
+### Text and URLs from the Network
+
+Chat text, names, titles, bios, emote names and links are written by strangers, and Qt labels and tooltips render markup they are given.
+
+- Never pass network text to a bare `setText()` or `setToolTip()`. Use `escape()`, `plain_tooltip()`, `safe_link()` and `set_plain_text()` from `gui/safe_text.py`
+- Open URLs only with `open_url()` from `core/urls.py` (http(s) only, off the GUI thread), never `webbrowser.open` or `setOpenExternalLinks(True)`
+- Convert between Python and Qt text offsets with `core/text_offsets.py`
+- Log a launch command only through `redact_command()` (`core/streamlink.py`)
+
+See [[Architecture#untrusted-text-and-urls]].
+
+### Interface Text and Dialogs
+
+The app is meant to be learnable without the wiki. When adding or changing anything the user reads:
+
+- **One vocabulary.** "Log in" / "Log out" (status "Logged in as <name>" / "Not logged in"), "Preferences..." for the settings dialog, "Auto-play", "Selection Mode", "channel" for a list entry and "stream" only for a live broadcast, "Move to Trash" for the restorable removal and "Delete Permanently" for the other. Menu items that open a dialog end in "...".
+- **Platform names** come from `platform.label` on `StreamPlatform` ("YouTube"), never `value.title()` or the raw value.
+- **Message boxes** say what happened and then what the user can do, as plain text, with buttons that name their action. Use `ask()` and `tell()` in `gui/main_window.py`. A raw exception is never the whole message.
+- **A failure the user caused or can fix is shown, not only logged.**
+- **A control that cannot have an effect is disabled, with a line saying why.** `set_row_enabled()` and `note_label()` in `gui/dialogs/preferences/form_utils.py` are the helpers.
+- **Colors in dialogs come from the theme**: `set_tone()`, `follow_theme()` and `themed_link()` in `gui/dialogs/themed.py`, never `color: green` or `gray`. Text on `theme.accent` uses `contrasting_text_color()` from `gui/theme.py`.
+- **Icon-only buttons need a tooltip that explains the effect and an accessible name**, and the tooltip follows the state.
+- **New settings** must be added to `gui/dialogs/export.py` and to the import path (`apply_imported_settings()` in `core/settings.py`), unless they are secrets, program paths, folders or window geometry, which are never imported.
 
 ### Error Handling
 
 - Log errors with context
 - Don't swallow exceptions silently
 - Show user-friendly messages in UI
+- An API client that could not ask a platform returns a `Livestream` with `error_message` set, not a bare `live=False`
 
 ### Commits
 
@@ -255,21 +307,35 @@ Common issues encountered during development:
 | `livestream.platform` AttributeError | Use `livestream.channel.platform` |
 | Badge images showing wrong channel's sub badges | Per-channel `_badge_url_map` with channel-scoped cache keys |
 | Chat scrolls even when user scrolled up | Defer buffer trimming with `_trim_paused` flag, flush on scroll-to-bottom |
-| Chaturbate cookie rotation loses sessionid | `_on_cookie_removed` must NOT remove from `_tracked_cookies` — cookies only cleared on explicit logout |
+| Chaturbate cookie rotation loses sessionid | `CookieTracker` (`gui/chat/youtube_web_chat.py`) only honours a removal after a 5 second grace period, so rotation never drops the session |
 | Chaturbate keyboard input blocked | Chaturbate's JS intercepts keydown/keypress globally; use capture-phase `stopImmediatePropagation()` on document AND window |
-| Chaturbate settings tab blank | React components need full page context; hidden via CSS in isolation |
+| `webbrowser.open()` blocks the main thread | Always go through `open_url()` in `core/urls.py`; tests must stub `webbrowser.open` and `core.urls._open` |
+| App crashes or eats memory when a chat message, bio or emote name arrives | Network text reached a `QLabel` or tooltip as rich text; use `gui/safe_text.py` |
+| `QThread: Destroyed while thread is still running`, exit 134 | A fetch thread was parented to a widget destroyed mid-run; use `BackgroundCalls`, and stop + wait for manager-owned threads in `disconnect_all()` |
+| Every channel flips offline and back, re-notifying | A failed poll was applied as "went offline"; clients must return an error, and the monitor needs `FAILED_POLL_OFFLINE_THRESHOLD` (3) failures in a row |
+| All Twitch channels offline while the Twitch login is expired | Gate status lookups on `ready_for_status()`, never `is_authorized()` |
+| Channel list or settings lost after a crash | Files are written to a temp file, fsynced and renamed; unreadable files are kept as `<name>.corrupt-<time>` |
+| Stored logins vanish after `settings.json` got corrupted | `Settings.save()` deletes a keyring entry only if this object once held that secret |
+| A shared export file changes which program plays streams | Imports go through `apply_imported_settings()`; never import program paths, arguments, folders or secrets |
+| Theme file overwrites other files or injects stylesheet rules | Slugs are reduced to a file name inside the themes folder; only known color fields with a valid color load |
+| Console window opens for every stream, or the "authentication failed" check stops working | Whether a console attaches follows the `show_console` setting, never the presence of a pipe |
+| Autocorrect or a completer edits the wrong characters after an emoji | Convert offsets with `core/text_offsets.py` at the Qt boundary |
+| Notifications silently never appear | `Notifier` delivers through one backend; `auto` uses notify-send and falls back to desktop-notifier. Title and body go after `--`, and the body is HTML-escaped |
+| Stale single-instance socket | Socket is `livestream-list-qt` inside `XDG_RUNTIME_DIR` (the shared `app/<id>` folder in Flatpak); `removeServer()` only follows a failed connect |
+| Enter stops working in a dialog after its default button was disabled once | Set the default button after the layout is built and again whenever the button is re-enabled |
+| A button is disabled until a field is left, and clicking it does nothing | Enable it on `textEdited` and work out the real state when the field is left |
+| `Fatal Python error: none_dealloc` | PySide6 6.12.0 on Python < 3.12; `pyproject.toml` pins `PySide6<6.12` |
 
 ---
 
 ## Versioning
 
-Version is defined in `src/livestream_list/__version__.py`:
+The version is derived from git tags by `hatch-vcs`; there is no version file to edit. At runtime `__version__` is read from the installed package metadata (`src/livestream_list/__init__.py`).
 
-```python
-__version__ = "0.21.0"
+```bash
+git tag v1.12.0
+git push --tags
 ```
-
-Update this before creating a release.
 
 ---
 
@@ -336,12 +402,13 @@ Update `CHANGELOG.md` for user-facing changes.
 
 ## Release Process
 
-1. Update version in `__version__.py`
-2. Update `CHANGELOG.md`
-3. Test locally
-4. Commit changes
-5. Create GitHub release with tag
-6. CI builds and attaches Flatpak
+1. Update `CHANGELOG.md`
+2. Test locally
+3. Merge the pull request to `main` (direct commits to `main` are not allowed)
+4. Tag the release (`git tag vX.Y.Z && git push --tags`)
+5. CI builds and attaches the Flatpak and the Windows installer, then publishes the release
+
+The release workflow runs on GitHub-hosted runners. Its screenshots job checks out without credentials and with a read-only job token; the token that can push to `main` is given to the final push step alone.
 
 ---
 
