@@ -133,8 +133,9 @@ Launch streams in your preferred video player.
 - **Clear launch errors** - If Streamlink or the player is missing, a "Can't Start Playback" message names the missing program and offers to open Preferences > Playback
 - **Play a channel shown as offline** - The list can be behind, so an offline channel can still be tried: the app asks first, and **Play Anyway** launches it
 - **Windows note** - Streamlink and mpv must be installed separately and available in PATH
-- **Per-platform launch method** - Choose Streamlink or yt-dlp per platform (Preferences > Playback)
-- **Defaults** - YouTube uses yt-dlp, Twitch and Kick use Streamlink, Chaturbate uses yt-dlp
+- **Per-platform launch method** - Choose Streamlink or yt-dlp for Twitch, YouTube and Kick (Preferences > Playback)
+- **Defaults** - YouTube uses yt-dlp, Twitch and Kick use Streamlink
+- **Chaturbate playback** - The app fetches Chaturbate streams itself through a local relay and passes them to the player, because Chaturbate's video servers refuse Streamlink and yt-dlp. The hover preview uses the same relay
 - **Playback tracking** - Shows "Playing" indicator with stop button
 - **Player selection** - mpv (default), VLC, or custom player
 - **Custom arguments** - Configure streamlink and player arguments

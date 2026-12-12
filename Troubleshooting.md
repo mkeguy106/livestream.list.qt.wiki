@@ -52,6 +52,24 @@ Check for errors in the output.
 
 You can also turn on **Show streamlink console output** in Preferences > Playback. A "Player output" window then shows what Streamlink or yt-dlp printed for each stream.
 
+### Chaturbate streams don't play (versions before v1.12.1)
+
+**Cause:** Since 2026-12-11 Chaturbate's video servers refuse every client that does not look like a web browser. yt-dlp and mpv get `403 Forbidden` (the log shows `x-reason: w3: Forbidden`), so no Chaturbate room plays.
+
+**Solution:** Update to v1.12.1 or later, which fetches Chaturbate streams itself and passes them to the player.
+
+### Chaturbate opens in mpv and closes at once
+
+**Cause:** mpv's `low-latency` profile cannot open streams whose audio and video arrive separately, as Chaturbate's do. The app overrides the one option responsible, but a `--profile=low-latency` in **Player arguments** comes after it and wins.
+
+**Solution:** Move `profile=low-latency` from the player arguments into `mpv.conf`, or remove it.
+
+### "Can't Start Playback" says a Chaturbate room is in a private show, group show, hidden show, away, or offline
+
+**Cause:** Only public shows can be played. The message comes from the room status Chaturbate reports when the stream is opened.
+
+**Solution:** Try again when the room is public.
+
 ---
 
 ## Chat Won't Connect

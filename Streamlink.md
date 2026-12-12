@@ -45,18 +45,26 @@ pip install streamlink
 
 ## Per-Platform Launch Method
 
-Each platform can be configured to launch streams with either **Streamlink** or **yt-dlp**:
+Twitch, YouTube and Kick can each be set to launch streams with either **Streamlink** or **yt-dlp**:
 
 | Platform | Default Method |
 |----------|---------------|
 | Twitch | Streamlink |
 | YouTube | yt-dlp |
 | Kick | Streamlink |
-| Chaturbate | yt-dlp |
+| Chaturbate | Player, through the app (not configurable) |
 
 Configure per-platform launch methods in **Preferences > Playback**.
 
 The `LaunchMethod` setting lets you choose between Streamlink (better ad-blocking and low-latency options) and yt-dlp (better URL extraction for some platforms) on a per-platform basis.
+
+### Chaturbate
+
+Chaturbate has no launch method to choose. Since 2026-12-11 Chaturbate's video servers refuse every client that does not look like a web browser, Streamlink and yt-dlp included, so since v1.12.1 the app fetches Chaturbate streams itself (through a small relay that listens only on this computer, `127.0.0.1`) and hands the player a local address. Streamlink is not used for Chaturbate, and only the player needs to be installed.
+
+With mpv the app adds `--demuxer-lavf-probe-info=auto` ahead of your own player arguments, because mpv's `low-latency` profile (`demuxer-lavf-probe-info=nostreams`) cannot open Chaturbate's streams, which carry audio and video separately. If you put `--profile=low-latency` in the player arguments yourself, it overrides this and Chaturbate will not open; keep the profile in `mpv.conf` instead. Other players get only the stream address.
+
+The Flatpak needs its network permission for this, because the player runs on the host and reads the relay inside the sandbox.
 
 ---
 
@@ -268,7 +276,7 @@ Recording needs a folder that exists. Until one is chosen, a line under the fiel
 
 Filenames are generated as `ChannelName_YYYY-MM-DD_HH-MM-SS.ts`. The `.ts` (MPEG-TS) format handles interrupted recordings gracefully — if you close the stream mid-recording, the file plays up to that point.
 
-Recording only applies to streams launched via Streamlink (not yt-dlp). The Recording section names the platforms currently set to yt-dlp, which will not be recorded.
+Recording only applies to streams launched via Streamlink (not yt-dlp). The Recording section names the platforms currently set to yt-dlp, which will not be recorded. Chaturbate streams are never recorded.
 
 To record manually via CLI instead:
 ```

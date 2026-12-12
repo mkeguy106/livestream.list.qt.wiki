@@ -277,14 +277,15 @@ Changes on this tab apply the next time you play a stream.
 
 ### Per-Platform Launch Method
 
-Each platform can use either **Streamlink** or **yt-dlp** to launch streams (the **Launch Method** group). Switch a platform to the other method if playback fails:
+Twitch, YouTube and Kick can each use either **Streamlink** or **yt-dlp** to launch streams (the **Launch Method** group). Switch a platform to the other method if playback fails:
 
 | Platform | Default |
 |----------|---------|
 | Twitch | Streamlink |
 | YouTube | yt-dlp |
 | Kick | Streamlink |
-| Chaturbate | yt-dlp |
+
+**Chaturbate** shows "Player, through the app" instead of a choice: Chaturbate's video servers refuse Streamlink and yt-dlp, so the app fetches the stream itself and passes it to the player (see [Streamlink](Streamlink#chaturbate)). Chaturbate streams are never recorded, and the Recording section says so.
 
 ### Auto-Play
 

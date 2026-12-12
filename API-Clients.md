@@ -226,7 +226,17 @@ Followed channels are imported by scraping `https://chaturbate.com/followed-cams
 
 ### Playback
 
-Chaturbate URLs work with yt-dlp out of the box. Default launch method is yt-dlp.
+Since 2026-12-11 the video CDN (`*.live.mmcdn.com`) answers `403` with `x-reason: w3: Forbidden` to every request (master playlist, per-quality playlists, segments) unless the TLS handshake looks like a browser's and `Referer`/`Origin` are `https://chaturbate.com`. Headers alone do not pass, and neither yt-dlp, streamlink (no Chaturbate plugin) nor ffmpeg can produce the handshake (yt-dlp issue #18231).
+
+Playback therefore goes through `core/chaturbate_relay.py`:
+
+- `ChaturbateRelay.open(room, key)` reads `hls_source` from `/api/chatvideocontext/{room}/` and fetches that master playlist **once** (its token is single-use; the per-quality playlists and segments are reusable from any connection). It returns `http://127.0.0.1:<port>/<session id>/master.m3u8` for the player.
+- Every request goes through curl_cffi with `impersonate="chrome"`; sessions are pooled because they are not thread-safe.
+- Playlists are rewritten so their links point back at the relay; segments pass through unchanged.
+- It is not an open proxy: it binds 127.0.0.1, session ids are unguessable, and a session only forwards to the CDN host named for it.
+- A session lives while its player runs, ends at once when the user stops the stream, and ends 60 s after the last request once the player process has exited (players such as umpv hand the URL to a running instance and exit).
+
+The `chaturbate_launch_method` setting is no longer read; it is kept so older settings files load.
 
 ---
 
